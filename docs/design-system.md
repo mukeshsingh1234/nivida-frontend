@@ -1,0 +1,329 @@
+# Nivida - Design System
+
+Mukesh Singh  \|  18 December 2026  \|  Version 1.0  \|  Used by the Frontend Low Level Design
+
+Nivida shows small and medium businesses in India the government tenders that fit them, explains why, and learns from their feedback. The interface is a working tool used daily, often on a phone straight from a WhatsApp alert: calm, dense with facts, and quick to act on. One brand colour, the blue primary-500 (\#2f80ad), carries the identity; everything else is neutral so status colours and numbers stand out.
+
+The same tokens are exported to styles/tokens.css and tailwind.config.ts in the frontend, so components use classes such as bg-primary and never raw colour codes. Every value below is the one used in code.
+
+# 1. Voice and content
+
+* Write in plain English for business owners, not officials. "Closes in 2 days", not "Bid submission end date: 17/12/2026 15:00".
+
+* Address the user as "you"; Nivida never says "I" or "we" in the interface.
+
+* Sentence case everywhere: buttons, headings, badges ("Save tender", "Documents locked").
+
+* Buttons start with a verb and name the result: "Save tender", "Update my filters", "Replay all".
+
+* Explain recommendations with facts from the tender and the profile: "Why it fits: road work in Garhwal within your 5 crore limit."
+
+* Money in rupees with Indian grouping: "Rs 2.40 crore", "Rs 85 lakh", "Rs 4,50,000" for exact values. Use tabular figures (nv-num).
+
+* Dates and times in IST: "17 Dec 2026, 3:00 pm". Relative time for deadlines under 7 days ("Closes in 2 days", "Closes today 3:00 pm").
+
+* Tender IDs exactly as the portal writes them, in mono.
+
+* No emoji, no exclamation marks, no filler such as "Oops\!". Errors say what to do next.
+
+# 2. Colour
+
+* Page background canvas; cards, inputs and dialogs surface; table headers and secondary panels surface-muted.
+
+* Text ink; secondary text ink-muted; placeholders and disabled labels ink-subtle only.
+
+* Brand blue primary-500: the header border and wordmark, ScoreBar fill, icons, focus ring, and headings 24px or larger. White on it is 4.4:1, so never put normal-size text on a primary-500 fill.
+
+* Buttons and links use primary-600 (5.5:1 with on-primary); hover primary-700. Selected and active states use primary-50 behind primary-600 text.
+
+* Status colours mean status only: success / success-bg (relevant, saved, delivered), warning / warning-bg (amended, closing in 3 days or less), danger / danger-bg (cancelled, closed, failed, errors), locked / locked-bg (documents protected or login-only). Each always comes with a word or icon.
+
+* Borders: border for cards and dividers, border-strong for inputs and checkboxes.
+
+* The dark theme mirrors every token; in dark, primary-600 equals primary-500 and takes the dark on-primary text. Every text pair named in the token notes is at least 4.5:1 in both themes.
+
+| Token | Light | Dark | Usage |
+| :---- | :---- | :---- | :---- |
+| primary-50 | \#eef6fb | \#10232e | Selected row, info banner background, active nav item on surface. |
+| primary-100 | \#d5e8f3 | \#163445 | Hover fill for secondary buttons and chips; ScoreBar track. |
+| primary-300 | \#73b2d5 | \#3d8bb8 | Focus halo outside the focus ring; illustrations and cover blocks. Never text. |
+| primary-500 | \#2f80ad | \#5aaee0 | THE brand blue (\#2f80ad). Header bar, ScoreBar fill, icons, focus ring, large headings 24px+. White text on it is 4.4:1: use it for fills behind 24px+ or bold 19px+ text only; normal-size button text sits on primary-600. |
+| primary-600 | \#266f97 | \#5aaee0 | Primary button fill and link text on surface / surface-muted (5.5:1 with on-primary in light). In dark it equals primary-500 and takes dark on-primary text. |
+| primary-700 | \#1d5a7c | \#8cc8ec | Primary button hover and pressed; link hover. |
+| on-primary | \#ffffff | \#0b141a | Text and icons on primary-500 (24px+ only in light) and primary-600. |
+| ink | \#17232c | \#e6edf2 | Body text and headings on surface, surface-muted and canvas. |
+| ink-muted | \#51606b | \#a2b2be | Secondary text: organisation, dates, captions, on surface and surface-muted. |
+| ink-subtle | \#6b7a85 | \#83949f | Placeholder text and disabled labels on surface; never for information the user needs. |
+| border | \#d6dee4 | \#2a3a45 | Card and table borders, dividers. Decorative only. |
+| border-strong | \#7d8c97 | \#6c7f8c | Input and checkbox borders (3:1 on surface). |
+| surface | \#ffffff | \#111c23 | Cards, inputs, dialogs. |
+| surface-muted | \#f4f7f9 | \#17242d | Table header, code blocks, secondary panels. |
+| canvas | \#eef2f5 | \#0b141a | Page background behind cards. |
+| success | \#1b6e43 | \#5ccf95 | Success text and icons (saved, delivered, relevant) on surface and success-bg; always with a word or icon. |
+| success-bg | \#e3f3ea | \#12301f | Background of success badges and banners. |
+| warning | \#8a5100 | \#f2b64e | Warning text and icons (closing soon, amended) on surface and warning-bg; always with a word or icon. |
+| warning-bg | \#fcf1dc | \#33260d | Background of warning badges (amended, closes in 3 days or less). |
+| danger | \#b42318 | \#f48176 | Error text, destructive buttons, failed alerts, on surface and danger-bg; always with a word or icon. |
+| danger-bg | \#fdeceb | \#3a1614 | Background of error badges and inline error banners. |
+| locked | \#5a4a8a | \#b9a8f0 | Documents-locked badge text and lock icon on surface and locked-bg. |
+| locked-bg | \#efebfa | \#241c3d | Background of the documents-locked badge. |
+
+# 3. Typography
+
+* One family: IBM Plex Sans (Google Fonts), with IBM Plex Sans Devanagari for Hindi names and places; IBM Plex Mono for IDs.
+
+* Styles: display (landing hero only), h1 page title, h2 section, h3 card and dialog titles, body default, body-sm meta lines and table cells, label labels, buttons and badges, caption helper text and timestamps, mono IDs.
+
+* Body text is 15px. Do not go below 12px.
+
+* Amounts and percentages use tabular figures so columns line up.
+
+Families: sans \= "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, \-apple-system, "Segoe UI", sans-serif; mono \= "IBM Plex Mono", Consolas, "Courier New", monospace.
+
+| Style | Size / line height | Weight | Usage |
+| :---- | :---- | :---- | :---- |
+| display | 32px / 40px | 700 | Landing page hero and empty-state headline only. |
+| h1 | 24px / 32px | 700 | Page title, one per page. |
+| h2 | 20px / 28px | 600 | Section title inside a page; organism titles such as the onboarding step. |
+| h3 | 16px / 24px | 600 | TenderCard title, table section, dialog title. |
+| body | 15px / 22px | 400 | Default text: descriptions, AI summaries, form help. |
+| body-sm | 13px / 20px | 400 | Secondary lines: organisation, location, dates, table cells. |
+| label | 13px / 16px | 600 | Form labels, button text, badge text. |
+| caption | 12px / 16px | 500 | Timestamps, helper text under inputs, chart axis labels. |
+| mono | 13px / 20px | 400 | Tender IDs, reference numbers and code; never for amounts (amounts use body with tabular figures). |
+
+# 4. Spacing, radius and elevation
+
+* Spacing comes from the 4px steps space-1 to space-10: 12px (space-3) inside cards, 16px (space-4) between form fields, 24px (space-6) between cards, 32px (space-8) between page sections.
+
+* Radius: radius-sm for badges and checkboxes, radius-md for buttons, inputs and chips, radius-lg for cards and dialogs. radius-full only for avatars and status dots.
+
+* Cards rest on border plus shadow-sm; shadow-md for hover, menus and toasts. No other shadows, no gradients.
+
+| Spacing token | Value | Usage |
+| :---- | :---- | :---- |
+| space-1 | 4px | Icon to label gap, badge padding top and bottom. |
+| space-2 | 8px | Gap between badges and between buttons in a group. |
+| space-3 | 12px | Input padding sides, gap inside a TenderCard. |
+| space-4 | 16px | Card padding on mobile, gap between form fields. |
+| space-5 | 20px | Card padding on desktop. |
+| space-6 | 24px | Gap between cards in a list, page padding on mobile. |
+| space-8 | 32px | Gap between page sections, page padding on desktop. |
+| space-10 | 40px | Top and bottom space of empty states and the landing hero. |
+
+| Radius token | Value | Usage |
+| :---- | :---- | :---- |
+| radius-sm | 4px | Badges, checkboxes, ScoreBar. |
+| radius-md | 8px | Buttons, inputs, chips. |
+| radius-lg | 12px | Cards, dialogs, banners. |
+| radius-full | 9999px | Avatars and the dot of a status indicator only. |
+
+| Shadow token | Value (light) | Usage |
+| :---- | :---- | :---- |
+| shadow-sm | 0 1px 2px rgba(23, 35, 44, 0.08) | Cards at rest (with border). |
+| shadow-md | 0 6px 16px rgba(23, 35, 44, 0.12) | Hovered card, dropdowns, toasts. |
+| focus-ring | 0 0 0 2px \#ffffff, 0 0 0 4px \#2f80ad | Keyboard focus on every interactive element: a 2px gap, then a 2px primary-500 ring (3:1 or more on every surface). |
+
+# 5. Components (atomic design)
+
+The UI is built with atomic design. A level uses only the levels below it.
+
+* **Atoms** (Button, Input, Checkbox, Badge, Spinner) are common to the whole UI. Use them as they are; never restyle an atom inside a feature. A new need becomes a new variant here first.
+
+* **Molecules** (FormField, FeedbackButtons, DaysLeft, ScoreBar) are small groups of atoms with one job, shared across pages.
+
+* **Organisms** (TenderCard, Header; later FilterBar, OnboardingWizard, TenderDetail, DocumentsList, VersionTimeline, SourceForm) are complete sections of a screen. Organisms may call hooks for data; atoms and molecules only take props.
+
+* **A page is also an organism.** It arranges other organisms in a layout and adds no styling of its own.
+
+* Class names follow the component: nv-btn, nv-input, nv-badge--warning, nv-card\_\_title.
+
+## 5.1 Atoms
+
+### Button
+
+![Diagram](images/design-system-image1.png)
+
+An atom: one action the user can take, in four variants and two sizes. Common to the whole UI; never restyle a button inside a feature.
+
+* **Variants:** nv-btn--primary (one per view: the main action, primary-600 fill, on-primary text), nv-btn--secondary (other actions), nv-btn--ghost (Cancel, toolbar actions), nv-btn--danger (only for destructive actions such as deleting a source).
+
+* **Sizes:** default 40px high; nv-btn--sm 32px inside cards, tables and filter bars.
+
+* **The consumer provides** the label (a verb first: "Save tender", not "OK"), an optional 16px icon before the label, disabled or aria-disabled, and the click handler.
+
+* **States:** hover darkens to primary-700; keyboard focus shows focus-ring; disabled uses surface-muted and ink-subtle. While a request runs, keep the width and change the label ("Saving…").
+
+* **Don't** put two primary buttons side by side, or use the brand blue primary-500 as a fill behind normal-size text (it is 4.4:1 with white).
+
+### Input
+
+![Diagram](images/design-system-image2.png)
+
+An atom: a single-line text box (input.nv-input) or a multi-line one (textarea.nv-input). Always used inside a FormField molecule, which adds the label, help text and error.
+
+* **The consumer provides** value, onChange, placeholder (an example, never the label), aria-invalid="true" when the field has an error, and disabled.
+
+* **Sizes:** 40px high; textarea at least 96px and resizable vertically. Text is body, placeholder ink-subtle.
+
+* **Border** border-strong (3:1 on surface), danger when invalid, primary-500 plus focus-ring on focus.
+
+* **Don't** use the placeholder as the only label, or show amounts without the rupee sign and lakh/crore grouping.
+
+### Checkbox
+
+![Diagram](images/design-system-image3.png)
+
+An atom: a native checkbox with its label, used for multi-select filters (states, work types) and settings.
+
+* **The consumer provides** the label text, checked and onChange. The whole label is clickable.
+
+* **Look:** 18px box, border-strong border, primary-600 fill and on-primary tick when checked, focus-ring on keyboard focus.
+
+* **Don't** use a checkbox for a single on/off setting that applies at once; use a switch in that case (not in this system yet).
+
+### Badge
+
+![Diagram](images/design-system-image4.png)
+
+An atom: a short label that states a fact about a tender or record. Text is label size (12px, 600).
+
+* **Tones:** neutral (work type, source), nv-badge--info (new), nv-badge--success (relevant, delivered), nv-badge--warning (amended), nv-badge--danger (cancelled, failed), nv-badge--locked (documents protected or login-only).
+
+* **Always a word**, with an optional 12px icon: colour never carries the meaning alone.
+
+* **The consumer provides** the tone and the text (one or two words, sentence case).
+
+* **Don't** make badges clickable; use a chip (ReasonChips) for choices.
+
+### Spinner
+
+![Diagram](images/design-system-image5.png)
+
+An atom: shows that a short action is running (under about 3 seconds), such as saving or sending feedback.
+
+* **The consumer provides** an aria-label that says what is loading.
+
+* For whole lists and pages use skeleton cards instead, so the layout does not jump.
+
+* Slows down when the user prefers reduced motion.
+
+## 5.2 Molecules
+
+### FormField
+
+![Diagram](images/design-system-image6.png)
+
+A molecule: Label \+ Input (or Checkbox group) \+ help text or error. Every form control in Nivida sits in a FormField.
+
+* **The consumer provides** label, the control, optional help, and error (from the zod schema or a backend 422).
+
+* **Order:** label (label style, ink), control, then help (caption, ink-muted) or error (caption, danger, with the alert icon). An error replaces the help text.
+
+* **Errors** say what to do ("Enter a number, for example 50000000"), not only what went wrong.
+
+* Connect the label with for/id and the help or error with aria-describedby.
+
+### FeedbackButtons
+
+![Diagram](images/design-system-image7.png)
+
+A molecule: two Buttons (Relevant / Not relevant) and, after Not relevant, the ReasonChips. It is the recommendation feedback loop on screen.
+
+* **The consumer provides** tenderId, the current signal (relevant, not\_relevant or none) and onFeedback(signal, reason?).
+
+* **Behaviour:** the pressed button shows aria-pressed="true" (success or danger tone) at once (optimistic); if the request fails it goes back and a toast offers retry. Reasons are optional and one tap each.
+
+* **Reasons and what they mean:** wrong type of work, wrong location, value too high / low, not eligible, already knew (see Architecture Document 5.4). For location and value, the TenderCard may offer "Update my filters".
+
+* **Don't** add a third button or a free-text box here; the dashboard keeps this to one tap.
+
+### DaysLeft
+
+![Diagram](images/design-system-image8.png)
+
+A molecule: clock icon \+ the time left to bid, worked out from closing\_at in IST.
+
+* **The consumer provides** closingAt (ISO date-time).
+
+* **Tones:** ink-muted for 4 days or more; warning for 3 days or fewer ("Closes in 2 days", "Closes today 3:00 pm"); danger once closed.
+
+* Always words, never only a colour or a number.
+
+### ScoreBar
+
+![Diagram](images/design-system-image9.png)
+
+A molecule: how well a tender fits the business, from the recommendation score (0 to 1\) shown as a percentage.
+
+* **The consumer provides** score (0 to 1).
+
+* Track primary-100, fill the brand blue primary-500, value in label with tabular figures and the word "match".
+
+* **Don't** colour it red or green: a low score is not an error. Sort by it; don't explain it here (the match reason line on the TenderCard does that).
+
+## 5.3 Organisms
+
+### Header
+
+![Diagram](images/design-system-image10.png)
+
+An organism: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
+
+* **The consumer provides** the current route (sets aria-current="page") and the user's name for the initials.
+
+* **Look:** surface background with a 3px primary-500 bottom border; links ink-muted, the current one primary-600 on primary-50.
+
+* Admin users see one more link, Admin. On mobile the links move into a menu button.
+
+* There is no logo yet: the wordmark is plain type.
+
+### TenderCard
+
+![Diagram](images/design-system-image11.png)
+
+An organism: one recommended tender on the dashboard and in Saved. Built only from atoms and molecules: Badge, ScoreBar, DaysLeft, FeedbackButtons.
+
+* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) and onOpen; feedback comes from useGiveFeedback.
+
+* **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
+
+* **Badges shown:** New (first 24 hours), Amended (with the latest change note on the tender page), Documents locked, Cancelled, work type. At most four; drop work type first.
+
+* **Mobile (under 600px):** ScoreBar moves under the title; FeedbackButtons fill the footer width.
+
+* **Don't** show the AI summary here (it belongs on the tender page) or add a coloured left border.
+
+# 6. States and interaction
+
+* Every interactive element shows focus-ring on keyboard focus (2px gap, then a 2px brand-blue ring).
+
+* Hover changes background, never size or position.
+
+* Disabled: surface-muted fill, ink-subtle text, no shadow.
+
+* Loading: skeleton cards for lists and pages; a Spinner with a label for short actions. Keep button width while it shows "Saving…".
+
+* Feedback is optimistic: show the choice at once and roll back with a toast if the request fails.
+
+* Motion is short (120ms colour transitions); respect reduced motion.
+
+# 7. Iconography
+
+* Outline icons on a 16px grid, 1.6px stroke, round caps; 16px in buttons, 12px in badges, 20px in navigation. Icons take the text colour of their element.
+
+* The icons in the previews are drawn for this system; use the same style from Lucide when building, and flag any icon that does not match.
+
+* An icon never stands alone without a label or aria-label.
+
+# 8. Layout
+
+* Mobile first: works from 360px wide. Content column up to 960px on the dashboard; tables can widen to 1200px for admin pages.
+
+* Page padding space-6 on mobile, space-8 on desktop.
+
+* The header is 60px: surface with a 3px primary-500 bottom border.
+
+# 9. Brand mark
+
+* There is no logo yet. Set the wordmark "Nivida" in IBM Plex Sans Bold, primary-500, at 22px or larger.

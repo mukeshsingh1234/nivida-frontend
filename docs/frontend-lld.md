@@ -1,0 +1,235 @@
+# Nivida - Frontend Low Level Design
+
+Mukesh Singh  \|  18 December 2026  \|  Version 1.2  \|  Based on Architecture Document v2.3
+
+## 1. Scope
+
+This document describes the Nivida web app: a separate repository that talks to the backend only through its REST API. It covers the stack, folder structure, the design system and the atomic component model (atoms, molecules, organisms), layers, pages, main components, state and data flow, the feedback flow, error handling, testing strategy and the phase-wise plan. Backend details are in the Backend LLD.
+
+| Item | Choice |
+| :---- | :---- |
+| Framework | Next.js 15 (App Router) \+ React 19 \+ TypeScript (strict) |
+| Styling | Tailwind CSS with the Nivida design system tokens (primary colour \#2f80ad); components built with atomic design in components/atoms, molecules and organisms |
+| Server state | TanStack Query (caching, retries, optimistic updates) |
+| Forms | React Hook Form \+ Zod |
+| UI state | Zustand (sidebar, filters) \- only state that is not server data |
+| API types | Generated from the backend OpenAPI schema (openapi-typescript) |
+| Repository | nivida-frontend, deployed as its own container (or Vercel) |
+| Quality | ESLint, Prettier, tsc, Vitest, Playwright, GitHub Actions CI |
+
+## 2. Folder Structure
+
+Logic is feature-based, like Hills & Quills: each feature folder holds its hooks, services, schemas, types and tests. UI is organised by atomic design in components/: atoms, molecules and organisms. Routes in app/ are pages. A page is an organism like the others; its only job is to place the organisms of that screen in a layout.
+
+```
+nivida-frontend/
+├── src/
+│   ├── app/                              # routes; each page.tsx is an organism
+│   │   ├── (public)/
+│   │   │   ├── page.tsx                  # landing page
+│   │   │   ├── login/page.tsx            # email -> OTP
+│   │   │   └── f/[token]/page.tsx        # one-tap feedback from email: thank you + reason
+│   │   ├── (user)/                       # signed-in area, guarded
+│   │   │   ├── layout.tsx                # header, sidebar, session check
+│   │   │   ├── onboarding/page.tsx       # 3-step wizard
+│   │   │   ├── dashboard/page.tsx        # recommended tenders
+│   │   │   ├── tenders/[id]/page.tsx     # tender detail
+│   │   │   ├── saved/page.tsx            # saved tenders
+│   │   │   └── settings/                 # profile/, channels/, preferences/
+│   │   ├── (admin)/admin/                # sources/, sources/[id]/runs/, dlq/, metrics/
+│   │   ├── layout.tsx   error.tsx   not-found.tsx
+│   ├── components/                       # UI only, built from the design system
+│   │   ├── atoms/                        # Button, Input, Textarea, Select, Checkbox, Badge, Icon,
+│   │   │                                 # Spinner, Link, Skeleton (common to the whole UI)
+│   │   ├── molecules/                    # FormField, SearchBox, StatusBadge, DaysLeft, ScoreBar,
+│   │   │                                 # FeedbackButtons, ReasonChips, Pagination, Toast, EmptyState
+│   │   └── organisms/                    # Header, Sidebar, TenderCard, TenderList, FilterBar,
+│   │                                     # OnboardingWizard, TenderDetail, DocumentsList,
+│   │                                     # VersionTimeline, ChannelList, SourceForm, RunsTable
+│   ├── features/                         # logic only, no UI
+│   │   ├── auth/   onboarding/   recommendations/   tenders/
+│   │   └── feedback/   settings/   admin/
+│   │       └── each feature: hooks/  services/  schemas.ts  types.ts  __tests__/
+│   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
+│   ├── lib/
+│   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
+│   │   ├── api-types.ts                  # generated from OpenAPI - never edited by hand
+│   │   ├── query-client.ts               # TanStack Query defaults
+│   │   └── format.ts                     # INR (lakh / crore), IST dates, days left
+│   ├── store/ui-store.ts                 # Zustand
+│   └── middleware.ts                     # redirects: no session -> /login, non-admin -> /dashboard
+├── tests/
+│   ├── e2e/                              # Playwright specs
+│   └── mocks/                            # MSW handlers and fixtures for unit/integration tests
+├── public/
+├── tailwind.config.ts                    # reads the design tokens
+├── .env.example   next.config.ts   vitest.config.ts   playwright.config.ts
+└── .github/workflows/ci.yml
+```
+
+## 3. Layers and Rules
+
+![Figure 1](images/frontend-lld-image1.png)
+
+*Figure 1: Frontend layers: atomic UI (left) and data flow from page to API (right)*
+
+| Layer | Responsibility | Example |
+| :---- | :---- | :---- |
+| Page | Route file. A page is an organism: it arranges other organisms in a layout and reads URL params. No fetch calls and no own styling. | app/(user)/dashboard/page.tsx |
+| Organism / molecule / atom | UI from the design system. Organisms get data and actions from hooks; molecules and atoms only receive props. | TenderCard, FeedbackButtons, Button |
+| Hook | Wraps TanStack Query: query keys, caching, mutations, optimistic updates, invalidation | useRecommendations(filters), useGiveFeedback() |
+| Service | One function per API endpoint; typed request and response; no React | feedbackService.give({tender\_id, signal, reason}) |
+| API client | fetch with credentials: 'include', base URL, timeout, maps error JSON to ApiError | lib/api-client.ts |
+
+* Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules (FormField, FeedbackButtons, StatusBadge) are shared combinations of atoms; organisms (TenderCard, Header, FilterBar) are complete sections, and a page is also an organism that places those sections on the screen. A level imports only from levels below it, never above, and features never import each other's internals.
+
+* Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema.
+
+* Server components are used for static pages (landing); interactive pages are client components using hooks.
+
+### 3.1 How the frontend talks to the backend
+
+Five pieces sit between what the user sees and the database. Each one has a single job, and each one only talks to the piece next to it. It also tells you where to look when something breaks: a wrong URL is in a service, a wrong error message in the API client, stale data in a query key or cache setting.
+
+| Piece | Its job | What it never does | Where |
+| :---- | :---- | :---- | :---- |
+| Component | Calls a hook and renders what it gets: data, a skeleton while loading, or an error. | No fetch, no API URL, no cache logic. | components/ |
+| Hook (TanStack Query) | Holds server data in a cache in the browser, keyed by a query key such as \['recommendations', filters\]. Decides when to fetch: first load, when the cached copy is stale, on window focus, every 5 minutes for the feed. Two components asking for the same key share one request. Mutations (useGiveFeedback) send a change, update the cache at once, and refresh the queries it affects. | Never calls fetch itself; it only calls a service. | features/\<name\>/hooks/, lib/query-client.ts |
+| Service | One typed function per backend endpoint, for example recommendationsService.list(filters) and feedbackService.give(input). Builds the path, query string and body. Types come from api-types.ts, which is generated from the backend OpenAPI file. | No React, no caching, no error handling beyond passing ApiError up. | features/\<name\>/services/ |
+| API client | The one fetch wrapper every service uses. Adds the base URL and /api/v1, sends the session cookie (credentials: 'include'), sets JSON headers and a 15 second timeout. Turns the backend error body into an ApiError with code, message, status and field details. A 401 anywhere sends the user to /login. | Knows no endpoints and no React. | lib/api-client.ts |
+| Backend REST API | The Express server from the Backend LLD. JSON in and out under /api/v1, auth by the HttpOnly cookie. Every request, response and error code is listed in Backend LLD Appendix A. | Knows nothing about pages or the cache. | nivida-backend |
+
+So the chain is always: component \-\> hook \-\> TanStack Query cache \-\> service \-\> API client \-\> backend. Data comes back the same way and is kept in the cache under its query key, so going back to the dashboard shows the list at once while it quietly checks for new tenders.
+
+![Figure 2](images/frontend-lld-image2.png)
+
+*Figure 2: Reading data. The dashboard asks for recommendations; the backend is called only when the cache cannot answer.*
+
+**Reading.** TenderList calls useRecommendations(filters). TanStack Query looks up the key \['recommendations', filters\]. If a fresh copy is cached it returns it straight away and no request is made. If not, it calls recommendationsService.list(), which calls the API client, which sends GET /api/v1/recommendations?limit=20 with the cookie. The typed response is stored under the key and the component re-renders. The next page uses next\_cursor from the last response (infinite scroll).
+
+![Figure 3](images/frontend-lld-image3.png)
+
+*Figure 3: Changing data. Feedback is shown at once and rolled back only if the backend refuses it.*
+
+**Writing.** When the user taps Not relevant, useGiveFeedback first changes the card in the cache so the screen updates immediately, then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale so the list reloads with the new ranking. On an error the API client throws an ApiError, the hook puts the cached card back from the snapshot it took, and the toast shows error.message from the backend with a retry button.
+
+The three files, cut down to what matters:
+
+```ts
+// lib/api-client.ts
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`\${process.env.NEXT_PUBLIC_API_URL}/api/v1\${path}`, {
+    ...init,
+    credentials: 'include',                          // send the nv_session cookie
+    headers: { 'Content-Type': 'application/json', ...init.headers },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (res.status === 204) return undefined as T;
+  const body = await res.json();
+  if (!res.ok) throw new ApiError(res.status, body.error);  // code, message, details
+  return body as T;
+}
+
+// features/feedback/services/feedback.service.ts
+export const feedbackService = {
+  give: (input: FeedbackInput) =>
+    api<FeedbackResult>('/feedback', { method: 'POST', body: JSON.stringify(input) }),
+};
+
+// features/feedback/hooks/useGiveFeedback.ts
+export function useGiveFeedback() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: feedbackService.give,
+    onMutate: (input) => markCardInCache(qc, input),          // returns a snapshot
+    onError: (_err, _input, snapshot) => restoreCache(qc, snapshot),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['recommendations'] }),
+  });
+}
+
+* **Cache defaults (lib/query-client.ts):** staleTime 60 seconds, data kept 10 minutes after the last screen stops using it, refetch on window focus.
+* **Retries:** a network error or 5xx is retried twice with backoff; a 4xx is never retried, because sending the same wrong request again will not help.
+* **Errors:** a 422 puts details[].message under the matching form field; other errors show error.message in a toast; a 401 is handled once in the API client, not in every hook.
+```
+
+## 4. Pages
+
+| Route | Who | What it shows / does | API used |
+| :---- | :---- | :---- | :---- |
+| /login | Public | Email, then 6-digit code | POST /auth/otp/request, /verify |
+| /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/profile, POST /me/channels |
+| /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
+| /tenders/\[id\] | User | AI summary and fields, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
+| /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
+| /settings/\* | User | Edit business paragraph and filters, manage channels, reset learned preferences | /me, /me/profile, /me/channels, /me/feedback/reset |
+| /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
+| /admin/sources | Admin | Source list with health status, add/edit source, pause | /admin/sources |
+| /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors | /admin/sources/{id}/runs |
+| /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
+| /admin/metrics | Admin | Queue lag, failure rates, AI cost, feedback and relevant rates | /admin/metrics |
+
+## 5. Design System and Main Components
+
+| Component | Props / behaviour |
+| :---- | :---- |
+| TenderCard (organism) | tender, match (score, reason), onOpen. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
+| FeedbackButtons (molecule) | tenderId, current signal. Relevant / Not relevant; Not relevant opens ReasonChips. Optimistic: the card updates at once, rolls back with a toast if the request fails. |
+| ReasonChips (molecule) | Chips: wrong work type, wrong location, value mismatch, not eligible, duplicate; optional; for location and value it offers "Update my filters". |
+| BusinessDescriptionStep (part of OnboardingWizard organism) | Textarea (50-1000 characters, Zod), example paragraphs, debounced preview of matching tenders. |
+| DocumentsList (organism) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
+| VersionTimeline (organism) | Each amendment with date and the AI change note, newest first. |
+| SourceForm (organism, admin) | Type select (website / api\_json); fields change with the type; JSON config validated before save. |
+
+**Design system.** All colours, type, spacing and components come from the [Nivida Design System](design-system.md) document, which lists every token, type style and component with a preview. The brand colour is blue \#2f80ad (primary-500) for the header, wordmark, focus ring, score bar and icons; buttons and link text use the slightly darker primary-600 (\#266f97) so normal-size white text stays readable (5.5:1), with lighter tints for selected rows and hover; green, amber and red are kept for status (success, warning, error), so status never depends on the brand colour. The tokens are exported to styles/tokens.css and tailwind.config.ts, so components use classes such as bg-primary instead of raw colour codes. Every atom and molecule in the design system has its states (default, hover, focus, disabled, error, loading) defined before it is built.
+
+## 6. State, Data Flow and Feedback
+
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['admin','sources'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+
+* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me; middleware.ts redirects signed-out users and non-admins.
+
+* **Forms:** React Hook Form with Zod schemas that mirror backend rules; backend 422 errors are shown on the matching field.
+
+* **UI state:** Zustand for sidebar and dashboard filters (filters are also kept in the URL so links can be shared).
+
+**Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback updates the cached card at once \-\> ReasonChips opens \-\> feedbackService posts {tender\_id, signal, reason} \-\> on success a toast says "Thanks \- you will see fewer tenders like this" and the recommendations query is refreshed; on failure the card goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the tap without login and offers the same reasons.
+
+| Situation | What the user sees |
+| :---- | :---- |
+| Loading | Skeleton cards, never a blank page |
+| Empty dashboard | Explains why (no matches yet) and links to improve the business description |
+| API error | Toast with retry; error boundary per page with a reload button |
+| Session expired (401) | Redirect to /login, then back to the same page |
+| Offline | Banner; cached data stays visible |
+
+**Responsive and accessible.** Mobile-first, because most users arrive from WhatsApp on phones; works from 360 px wide. Semantic HTML, labels on all inputs, visible focus, colour contrast AA. Target Lighthouse score of 90 or more for performance and accessibility.
+
+## 7. Testing Strategy
+
+The same pyramid as the backend: many unit tests, fewer integration tests, a few end-to-end journeys. Unit and integration tests mock the API with MSW (Mock Service Worker), so they run without the backend; end-to-end tests run against the real backend stack.
+
+| Level | What is tested | Tools | When it runs |
+| :---- | :---- | :---- | :---- |
+| Unit | lib/format (INR lakh/crore, IST dates, days left), Zod schemas, services (correct URL and body), hooks with mocked API, atoms and molecules in every state (Button, Badge, FormField, FeedbackButtons optimistic update and rollback, ReasonChips), organisms alone: TenderCard badges and countdown, DocumentsList lock state | Vitest, React Testing Library, MSW | Every push |
+| Integration | Whole pages with the API mocked: login with OTP, onboarding wizard all three steps, dashboard filters and infinite scroll, feedback then list refresh, settings channel verify, admin source form; middleware redirects | Vitest \+ RTL \+ MSW, Next.js test utilities | Every pull request |
+| End to end | Real browser on the full docker stack with seeded data: sign up with OTP from Mailpit \-\> onboarding \-\> see recommendations \-\> open tender \-\> mark Not relevant with reason \-\> list changes; email link /f/\[token\]; admin adds a source and sees runs; mobile viewport run of the main journey | Playwright (Chromium \+ mobile emulation) | Nightly, on merge to main, and before every phase review |
+| Accessibility and visual | axe checks on every page in e2e; screenshots of key pages compared to the last approved ones | @axe-core/playwright, Playwright screenshots | With e2e |
+
+* **Coverage target:** at least 80 percent for components/, features/ and lib/; coverage cannot drop in a pull request.
+
+* **CI pipeline:** ESLint \-\> tsc \-\> Vitest (unit \+ integration) \-\> build; Playwright e2e on main and nightly.
+
+## 8. Phase-wise Development Plan
+
+Frontend work follows the same phases as the backend so that every phase ends with a usable, tested feature. A phase is complete only when its exit criteria pass; it is then reviewed with Pranav Sir, comments are fixed, and the next phase starts.
+
+| Phase | Frontend work | Exit criteria (test complete) |
+| :---- | :---- | :---- |
+| 1\. Foundation | Repo, CI, Tailwind with design tokens, all atoms and core molecules from the design system, api-client, generated types, layout, login with OTP, middleware | Atom and molecule unit tests in all states; login integration test and first e2e (login) pass; CI green |
+| 2\. Collection | Admin: sources list, source form, runs page | Admin pages integration tests; e2e: admin adds a source |
+| 3\. Processing \+ AI | Tender detail: AI fields, documents with lock state, version timeline | Component tests for all states (locked, amended); e2e opens a processed tender |
+| 4\. Matching | Onboarding wizard, dashboard with ranked TenderCards, filters, infinite scroll, saved | Wizard and dashboard integration tests; e2e onboarding \-\> recommendations |
+| 5\. Alerts \+ feedback | FeedbackButtons, ReasonChips, /f/\[token\] page, channel settings and verification, reset learning | Optimistic update and rollback tests; e2e email link feedback and dashboard feedback |
+| 6\. Hardening | Admin DLQ and metrics pages, empty/error states, accessibility fixes, performance, production build | All e2e and axe checks green; Lighthouse 90+; go-live review |
+
+**Phase review checklist:** live demo, test report (tests and coverage), screenshots on desktop and mobile, open issues, and any design change written back into this document.

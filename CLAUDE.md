@@ -1,0 +1,94 @@
+# CLAUDE.md — nivida-frontend
+
+Read this first in every session. It tells you what this repo is, where the design lives and the rules the code must follow. If something here and the docs disagree, the docs in `docs/` win; tell the developer and update this file.
+
+## What Nivida is
+
+Nivida collects government tenders from portals, reads them with AI, matches each tender to the businesses it fits and alerts users on WhatsApp and email. In the web app a user signs in with an email OTP, describes their business, sees ranked tenders, opens a tender, saves it and gives feedback (Relevant / Not relevant). Admins manage the portal sources.
+
+This repo is the **web app only**. The backend is a separate repo, `nivida-backend`. This app talks to it only through its REST API under `/api/v1`. The exact request, response and error messages of every endpoint are in `nivida-backend/docs/backend-lld.md`, Appendix A.
+
+## Read before you write code
+
+| Doc | Read it for |
+| --- | --- |
+| `docs/architecture.md` | The whole system (high level design) |
+| `docs/frontend-lld.md` | How this repo is built: folders, layers, data flow, pages, components, testing, phases |
+| `docs/frontend-lld.md` Section 3.1 | How a component gets data: hook, TanStack Query, service, API client, backend |
+| `docs/design-system.md` | Colours, type, spacing, radius, shadows and every component with its rules |
+| `docs/coding-guidelines.md` | How to write code in this repo |
+
+Do not invent pages, API fields or design values that are not in the docs. If one is needed, say so first.
+
+## Stack
+
+- Next.js 15 (App Router), React 19, TypeScript (strict)
+- Tailwind CSS driven by the design tokens in `src/styles/tokens.css`
+- TanStack Query for all server data
+- React Hook Form + Zod for forms
+- Zustand only for UI state (sidebar, filters)
+- API types generated from the backend OpenAPI file with openapi-typescript
+- Vitest, React Testing Library, MSW, Playwright, @axe-core/playwright; ESLint, Prettier; GitHub Actions
+
+Ask before adding a new dependency.
+
+## Architecture in two rules
+
+**UI is atomic design.** `components/atoms` (Button, Input, Badge...) are common to the whole UI. `components/molecules` (FormField, FeedbackButtons, DaysLeft...) combine atoms. `components/organisms` (TenderCard, Header, FilterBar...) are full sections of a screen. A page in `app/` is also an organism: it only places other organisms in a layout. A level imports only from levels below it.
+
+**Data always flows the same way:**
+
+```
+component -> hook -> TanStack Query cache -> service -> lib/api-client.ts -> backend /api/v1
+```
+
+Logic lives in `features/<name>/` (hooks, services, schemas, types). UI lives in `components/`.
+
+## Rules that must not be broken
+
+1. Components never call `fetch` and never contain API URLs. They call hooks.
+2. Hooks never call `fetch`. They call services. Services call only `api()` from `lib/api-client.ts`.
+3. Only `lib/api-client.ts` talks to the network. It sends the cookie (`credentials: 'include'`), sets the timeout and turns error bodies into `ApiError`.
+4. Server data lives only in TanStack Query, never copied into Zustand or `useState`. Query keys are listed in the LLD Section 6.
+5. `lib/api-types.ts` is generated. Never edit it by hand; regenerate it.
+6. Only design tokens: Tailwind classes like `bg-primary-600`, `text-ink`, `rounded-md`. No raw hex colours, no random pixel values, no inline styles.
+7. Never restyle an atom inside a feature. A new look becomes a new variant of the atom first.
+8. No tokens or session data in `localStorage`. The session is the HttpOnly cookie set by the backend.
+9. Show backend error messages (`error.message`) as they are. 422 errors go under the matching form field.
+10. Every interactive element works with the keyboard, has a label and a visible focus ring. Contrast is AA.
+
+## Folder map
+
+```
+src/app/                 routes: (public), (user), (admin); each page.tsx is an organism
+src/components/          atoms/, molecules/, organisms/   (UI only)
+src/features/<name>/     hooks/, services/, schemas.ts, types.ts, __tests__/   (logic only)
+src/lib/                 api-client.ts, api-types.ts, query-client.ts, format.ts
+src/styles/tokens.css    design tokens
+src/store/ui-store.ts    Zustand
+src/middleware.ts        redirects for signed-out users and non-admins
+tests/e2e/, tests/mocks/ Playwright specs, MSW handlers
+```
+
+## Commands
+
+These are the planned scripts. If one does not exist yet, create it in `package.json` when setting up the project.
+
+```
+npm install
+npm run dev                # Next.js dev server (backend URL from NEXT_PUBLIC_API_URL)
+npm run lint
+npm run typecheck
+npm test                   # Vitest unit + integration (API mocked with MSW)
+npm run test:e2e           # Playwright against the backend docker stack
+npm run gen:api            # regenerate lib/api-types.ts from the backend OpenAPI file
+```
+
+Before saying a task is done: lint, typecheck and the relevant tests must pass.
+
+## How to work in this repo
+
+- Work phase by phase as in `frontend-lld.md` Section 8. Current phase: **Phase 1 — Foundation**. Update this line when a phase is finished.
+- Build atoms and molecules from `docs/design-system.md` before pages that use them.
+- One task = one branch = one pull request, with tests in the same PR.
+- If the design or API needs to change, stop and say so. Docs change first, then code.
