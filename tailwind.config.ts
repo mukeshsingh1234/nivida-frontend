@@ -92,8 +92,21 @@ const config: Config = {
       focus: 'var(--nv-focus-ring)',
     },
     extend: {
+      width: {
+        checkbox: 'var(--nv-size-checkbox)',
+      },
+      height: {
+        checkbox: 'var(--nv-size-checkbox)',
+      },
+      minHeight: {
+        textarea: 'var(--nv-size-textarea-min)',
+      },
       transitionDuration: {
         fast: 'var(--nv-duration-fast)',
+      },
+      animation: {
+        // Spinner when the user prefers reduced motion (design-system.md, Spinner).
+        'spin-slow': 'spin 3s linear infinite',
       },
     },
   },
