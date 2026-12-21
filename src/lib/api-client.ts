@@ -9,7 +9,7 @@ import { currentPath, currentPathname, isBrowser, navigateTo } from './browser';
 export const API_TIMEOUT_MS = 15_000;
 export const LOGIN_PATH = '/login';
 
-/** One field error from a 422 VALIDATION_ERROR (backend-lld.md, Appendix A.1). */
+/** One field error from a 422 VALIDATION_ERROR (nivida-backend/docs/api-contracts.md). */
 export interface ApiErrorDetail {
   field: string;
   message: string;

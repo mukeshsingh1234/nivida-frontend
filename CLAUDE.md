@@ -6,17 +6,19 @@ Read this first in every session. It tells you what this repo is, where the desi
 
 Nivida collects government tenders from portals, reads them with AI, matches each tender to the businesses it fits and alerts users on WhatsApp and email. In the web app a user signs in with an email OTP, describes their business, sees ranked tenders, opens a tender, saves it and gives feedback (Relevant / Not relevant). Admins manage the portal sources.
 
-This repo is the **web app only**. The backend is a separate repo, `nivida-backend`. This app talks to it only through its REST API under `/api/v1`. The exact request, response and error messages of every endpoint are in `nivida-backend/docs/backend-lld.md`, Appendix A.
+This repo is the **web app only**. The backend is a separate repo, `nivida-backend`. This app talks to it only through its REST API under `/api/v1`. The exact request, response and error messages of every endpoint are in `nivida-backend/docs/api-contracts.md`.
 
 ## Read before you write code
 
 | Doc | Read it for |
 | --- | --- |
-| `docs/architecture.md` | The whole system (high level design) |
+| `docs/architecture.md` | Root document: the whole system at a high level. Backend module details are linked from it |
 | `docs/frontend-lld.md` | How this repo is built: folders, layers, data flow, pages, components, testing, phases |
 | `docs/frontend-lld.md` Section 3.1 | How a component gets data: hook, TanStack Query, service, API client, backend |
 | `docs/design-system.md` | Colours, type, spacing, radius, shadows and every component with its rules |
 | `docs/coding-guidelines.md` | How to write code in this repo |
+
+Diagrams in the docs are Mermaid blocks inside the Markdown, so read them as text. The images in `docs/images/` are only visual references for the design system.
 
 Do not invent pages, API fields or design values that are not in the docs. If one is needed, say so first.
 
