@@ -1,0 +1,21 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+
+  /* Visible focus ring on every interactive element (design-system.md, section 6). */
+  :focus-visible {
+    @apply shadow-focus outline-none;
+  }
+
+  /* Tabular figures for amounts and percentages (design-system.md, "nv-num"). */
+  .nv-num {
+    font-variant-numeric: tabular-nums;
+  }
+}

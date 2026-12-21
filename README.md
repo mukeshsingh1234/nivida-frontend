@@ -14,14 +14,38 @@ Built with Next.js 15, React 19, TypeScript, Tailwind CSS and TanStack Query. It
 
 ## Getting started
 
-Setup steps will be added in Phase 1 (Foundation). The plan is:
+Needs Node 24 (see `.nvmrc`) and the `nivida-backend` API running locally on port 4000.
 
 ```
 cp .env.example .env.local
 npm install
-npm run dev
+npm run dev                # http://localhost:3000
 ```
+
+## Scripts
+
+| Script                            | What it does                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Next.js dev server; backend URL from `NEXT_PUBLIC_API_URL`                            |
+| `npm run build`                   | Production build                                                                      |
+| `npm run lint`                    | ESLint, including the atomic-design import rules                                      |
+| `npm run format` / `format:check` | Prettier (2 spaces, single quotes, semicolons, 100 columns)                           |
+| `npm run typecheck`               | `tsc --noEmit` in strict mode                                                         |
+| `npm test`                        | Vitest unit and integration tests, API mocked with MSW                                |
+| `npm run test:coverage`           | Tests with coverage (80% minimum for components, features and lib)                    |
+| `npm run test:e2e`                | Playwright with axe against the backend docker stack (`npx playwright install` first) |
+| `npm run gen:api`                 | Regenerates `src/lib/api-types.ts` from `OPENAPI_URL`                                 |
+
+## Environment variables
+
+See `.env.example`.
+
+| Variable              | Used by                                                                           |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL` | API client: backend origin; `/api/v1` is added                                    |
+| `OPENAPI_URL`         | `npm run gen:api`                                                                 |
+| `PLAYWRIGHT_BASE_URL` | Playwright: an already running web app; if unset, Playwright starts `npm run dev` |
 
 ## Status
 
-Phase 1 — Foundation, not started.
+Phase 1 — Foundation, in progress: project setup done (tooling, design tokens, API client, query client, format helpers, CI). Next: atoms and molecules.

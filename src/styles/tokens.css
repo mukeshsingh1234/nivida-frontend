@@ -1,0 +1,141 @@
+/*
+ * Nivida design tokens.
+ * Source of truth: docs/design-system.md (sections 2, 3 and 4).
+ * This file and tailwind.config.ts are the only places where raw values are allowed.
+ * Components use Tailwind classes generated from these variables (bg-primary-600, text-ink...).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Colour: brand */
+  --nv-primary-50: #eef6fb;
+  --nv-primary-100: #d5e8f3;
+  --nv-primary-300: #73b2d5;
+  --nv-primary-500: #2f80ad;
+  --nv-primary-600: #266f97;
+  --nv-primary-700: #1d5a7c;
+  --nv-on-primary: #ffffff;
+
+  /* Colour: text */
+  --nv-ink: #17232c;
+  --nv-ink-muted: #51606b;
+  --nv-ink-subtle: #6b7a85;
+
+  /* Colour: borders and surfaces */
+  --nv-border: #d6dee4;
+  --nv-border-strong: #7d8c97;
+  --nv-surface: #ffffff;
+  --nv-surface-muted: #f4f7f9;
+  --nv-canvas: #eef2f5;
+
+  /* Colour: status */
+  --nv-success: #1b6e43;
+  --nv-success-bg: #e3f3ea;
+  --nv-warning: #8a5100;
+  --nv-warning-bg: #fcf1dc;
+  --nv-danger: #b42318;
+  --nv-danger-bg: #fdeceb;
+  --nv-locked: #5a4a8a;
+  --nv-locked-bg: #efebfa;
+
+  /* Typography: families (the IBM Plex variables are set by next/font in app/layout.tsx) */
+  --nv-font-sans:
+    var(--nv-font-plex-sans), var(--nv-font-plex-devanagari), 'IBM Plex Sans',
+    'IBM Plex Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nv-font-mono: var(--nv-font-plex-mono), 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+
+  /* Typography: styles (size / line height / weight) */
+  --nv-text-display-size: 32px;
+  --nv-text-display-line: 40px;
+  --nv-text-display-weight: 700;
+  --nv-text-h1-size: 24px;
+  --nv-text-h1-line: 32px;
+  --nv-text-h1-weight: 700;
+  --nv-text-h2-size: 20px;
+  --nv-text-h2-line: 28px;
+  --nv-text-h2-weight: 600;
+  --nv-text-h3-size: 16px;
+  --nv-text-h3-line: 24px;
+  --nv-text-h3-weight: 600;
+  --nv-text-body-size: 15px;
+  --nv-text-body-line: 22px;
+  --nv-text-body-weight: 400;
+  --nv-text-body-sm-size: 13px;
+  --nv-text-body-sm-line: 20px;
+  --nv-text-body-sm-weight: 400;
+  --nv-text-label-size: 13px;
+  --nv-text-label-line: 16px;
+  --nv-text-label-weight: 600;
+  --nv-text-caption-size: 12px;
+  --nv-text-caption-line: 16px;
+  --nv-text-caption-weight: 500;
+  --nv-text-mono-size: 13px;
+  --nv-text-mono-line: 20px;
+  --nv-text-mono-weight: 400;
+
+  /* Spacing (4px steps) */
+  --nv-space-1: 4px;
+  --nv-space-2: 8px;
+  --nv-space-3: 12px;
+  --nv-space-4: 16px;
+  --nv-space-5: 20px;
+  --nv-space-6: 24px;
+  --nv-space-8: 32px;
+  --nv-space-10: 40px;
+
+  /* Radius */
+  --nv-radius-sm: 4px;
+  --nv-radius-md: 8px;
+  --nv-radius-lg: 12px;
+  --nv-radius-full: 9999px;
+
+  /* Elevation */
+  --nv-shadow-sm: 0 1px 2px rgba(23, 35, 44, 0.08);
+  --nv-shadow-md: 0 6px 16px rgba(23, 35, 44, 0.12);
+  /* 2px gap in the surface colour, then a 2px primary-500 ring */
+  --nv-focus-ring: 0 0 0 2px var(--nv-surface), 0 0 0 4px var(--nv-primary-500);
+
+  /* Motion */
+  --nv-duration-fast: 120ms;
+}
+
+/* Dark theme: follows the operating system setting and mirrors every colour token. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --nv-primary-50: #10232e;
+    --nv-primary-100: #163445;
+    --nv-primary-300: #3d8bb8;
+    --nv-primary-500: #5aaee0;
+    --nv-primary-600: #5aaee0;
+    --nv-primary-700: #8cc8ec;
+    --nv-on-primary: #0b141a;
+
+    --nv-ink: #e6edf2;
+    --nv-ink-muted: #a2b2be;
+    --nv-ink-subtle: #83949f;
+
+    --nv-border: #2a3a45;
+    --nv-border-strong: #6c7f8c;
+    --nv-surface: #111c23;
+    --nv-surface-muted: #17242d;
+    --nv-canvas: #0b141a;
+
+    --nv-success: #5ccf95;
+    --nv-success-bg: #12301f;
+    --nv-warning: #f2b64e;
+    --nv-warning-bg: #33260d;
+    --nv-danger: #f48176;
+    --nv-danger-bg: #3a1614;
+    --nv-locked: #b9a8f0;
+    --nv-locked-bg: #241c3d;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nv-duration-fast: 0ms;
+  }
+}
