@@ -225,7 +225,7 @@ export function useGiveFeedback() {
 | /login | Public | Email, then 6-digit code | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/profile, POST /me/channels |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
-| /tenders/\[id\] | User | AI summary and fields, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
+| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
 | /settings/\* | User | Edit business paragraph and filters, manage channels, reset learned preferences | /me, /me/profile, /me/channels, /me/feedback/reset |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
