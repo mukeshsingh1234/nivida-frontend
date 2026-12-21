@@ -90,6 +90,12 @@
   --nv-radius-lg: 12px;
   --nv-radius-full: 9999px;
 
+  /* Component sizes that are not on the spacing scale (design-system.md, section 4) */
+  --nv-size-checkbox: 18px;
+  --nv-size-textarea-min: 96px;
+  --nv-size-scorebar-width: 80px;
+  --nv-size-scorebar-height: 6px;
+
   /* Elevation */
   --nv-shadow-sm: 0 1px 2px rgba(23, 35, 44, 0.08);
   --nv-shadow-md: 0 6px 16px rgba(23, 35, 44, 0.12);

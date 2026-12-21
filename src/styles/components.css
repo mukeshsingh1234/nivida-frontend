@@ -1,0 +1,40 @@
+/*
+ * The few custom nv- classes (coding-guidelines.md, section 2). Values come from tokens.css.
+ * Everything else is styled with Tailwind token classes in the components.
+ */
+
+/* Spinner ring: used by the Spinner atom and by Button while loading. Slower with reduced motion. */
+.nv-spinner {
+  @apply inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-spin-slow;
+}
+
+/* ScoreBar: a native <meter>, so the fill needs no inline style. */
+.nv-scorebar {
+  appearance: none;
+  display: block;
+  width: var(--nv-size-scorebar-width);
+  height: var(--nv-size-scorebar-height);
+  border: 0;
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-primary-100);
+  overflow: hidden;
+}
+
+.nv-scorebar::-webkit-meter-bar {
+  height: var(--nv-size-scorebar-height);
+  border: 0;
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-primary-100);
+}
+
+.nv-scorebar::-webkit-meter-optimum-value,
+.nv-scorebar::-webkit-meter-suboptimum-value,
+.nv-scorebar::-webkit-meter-even-less-good-value {
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-primary-500);
+}
+
+.nv-scorebar::-moz-meter-bar {
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-primary-500);
+}

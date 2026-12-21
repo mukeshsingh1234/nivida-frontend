@@ -78,6 +78,14 @@ export function formatDateIST(
   return `${date}, ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`;
 }
 
+/** Time of day in IST: "3:00 pm". */
+export function formatTimeIST(value: string | Date): string {
+  const parts = istDateTimeParts.formatToParts(toDate(value));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`;
+}
+
 const istCalendarDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: IST_TIME_ZONE,
   year: 'numeric',

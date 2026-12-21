@@ -20,7 +20,7 @@ The same tokens are exported to styles/tokens.css and tailwind.config.ts in the 
 
 * Money in rupees with Indian grouping: "Rs 2.40 crore", "Rs 85 lakh", "Rs 4,50,000" for exact values. Use tabular figures (nv-num).
 
-* Dates and times in IST: "17 Dec 2026, 3:00 pm". Relative time for deadlines under 7 days ("Closes in 2 days", "Closes today 3:00 pm").
+* Dates and times in IST: "17 Dec 2026, 3:00 pm". Deadlines shown by DaysLeft are always relative ("Closes in 12 days", "Closes in 2 days", "Closes today 3:00 pm").
 
 * Tender IDs exactly as the portal writes them, in mono.
 
@@ -122,7 +122,18 @@ Families: sans \= "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, \-appl
 | :---- | :---- | :---- |
 | shadow-sm | 0 1px 2px rgba(23, 35, 44, 0.08) | Cards at rest (with border). |
 | shadow-md | 0 6px 16px rgba(23, 35, 44, 0.12) | Hovered card, dropdowns, toasts. |
-| focus-ring | 0 0 0 2px \#ffffff, 0 0 0 4px \#2f80ad | Keyboard focus on every interactive element: a 2px gap, then a 2px primary-500 ring (3:1 or more on every surface). |
+| focus-ring | 0 0 0 2px \#ffffff, 0 0 0 4px \#2f80ad | Keyboard focus on every interactive element: a 2px gap, then a 2px primary-500 ring (3:1 or more on every surface). The gap uses the surface colour, so in dark it is the dark surface. |
+
+Component sizes that are not on the spacing scale:
+
+| Size token | Value | Usage |
+| :---- | :---- | :---- |
+| size-checkbox | 18px | Checkbox box. |
+| size-textarea-min | 96px | Minimum height of a textarea. |
+| size-scorebar-width | 80px | ScoreBar track width. |
+| size-scorebar-height | 6px | ScoreBar track height. |
+
+Control heights use the spacing scale: 40px (space-10) for buttons, inputs and selects; 32px (space-8) for small buttons.
 
 # 5. Components (atomic design)
 
@@ -152,7 +163,7 @@ An atom: one action the user can take, in four variants and two sizes. Common to
 
 * **The consumer provides** the label (a verb first: "Save tender", not "OK"), an optional 16px icon before the label, disabled or aria-disabled, and the click handler.
 
-* **States:** hover darkens to primary-700; keyboard focus shows focus-ring; disabled uses surface-muted and ink-subtle. While a request runs, keep the width and change the label ("Saving…").
+* **States:** hover darkens to primary-700; keyboard focus shows focus-ring; disabled uses surface-muted and ink-subtle. While a request runs, keep the width, show a Spinner in place of the icon and change the label ("Saving…"); the button is disabled meanwhile.
 
 * **Don't** put two primary buttons side by side, or use the brand blue primary-500 as a fill behind normal-size text (it is 4.4:1 with white).
 
@@ -186,7 +197,7 @@ An atom: a native checkbox with its label, used for multi-select filters (states
 
 ![Diagram](images/design-system-image4.png)
 
-An atom: a short label that states a fact about a tender or record. Text is label size (12px, 600).
+An atom: a short label that states a fact about a tender or record. Text is label size (13px, 600).
 
 * **Tones:** neutral (work type, source), nv-badge--info (new), nv-badge--success (relevant, delivered), nv-badge--warning (amended), nv-badge--danger (cancelled, failed), nv-badge--locked (documents protected or login-only).
 
@@ -207,6 +218,36 @@ An atom: shows that a short action is running (under about 3 seconds), such as s
 * For whole lists and pages use skeleton cards instead, so the layout does not jump.
 
 * Slows down when the user prefers reduced motion.
+
+### Select
+
+An atom: a native select (select.nv-input) for one choice from a short list, such as the source type. Always inside a FormField.
+
+* **Look:** the same as Input (40px, border-strong, danger when invalid, focus-ring), with a 16px chevron icon at the right.
+
+* **The consumer provides** the options, value, onChange, aria-invalid and disabled.
+
+### Link
+
+An atom: text that goes to another page (a.nv-link).
+
+* **Look:** primary-600 text, underlined; hover primary-700; focus-ring on keyboard focus.
+
+* **The consumer provides** the href and the text, which names where it goes ("Open on the portal", not "Click here"). Links to other sites open in a new tab and say so to screen readers.
+
+### Skeleton
+
+An atom: a grey block in the shape of content that is loading, so the layout does not jump.
+
+* **Look:** a block in the border colour (decorative) with radius-md that pulses gently; still when the user prefers reduced motion.
+
+* Hidden from screen readers; the list or page that shows skeletons carries aria-busy.
+
+### Icon
+
+An atom: one Lucide outline icon on the grid in section 7 (12px in badges, 16px in buttons, 20px in navigation), in the text colour of its element.
+
+* **The consumer provides** the icon and its size, and a label only when the icon is the only content of its element; otherwise the icon is hidden from screen readers.
 
 ## 5.2 Molecules
 
@@ -246,7 +287,7 @@ A molecule: clock icon \+ the time left to bid, worked out from closing\_at in I
 
 * **The consumer provides** closingAt (ISO date-time).
 
-* **Tones:** ink-muted for 4 days or more; warning for 3 days or fewer ("Closes in 2 days", "Closes today 3:00 pm"); danger once closed.
+* **Tones:** ink-muted for 4 days or more ("Closes in 12 days"); warning for 3 days or fewer ("Closes in 2 days", "Closes tomorrow", "Closes today 3:00 pm"); danger once closed ("Closed").
 
 * Always words, never only a colour or a number.
 
@@ -258,7 +299,7 @@ A molecule: how well a tender fits the business, from the recommendation score (
 
 * **The consumer provides** score (0 to 1).
 
-* Track primary-100, fill the brand blue primary-500, value in label with tabular figures and the word "match".
+* Track primary-100, fill the brand blue primary-500, value in label with tabular figures and the word "match". The track is size-scorebar-width by size-scorebar-height with radius-sm.
 
 * **Don't** colour it red or green: a low score is not an error. Sort by it; don't explain it here (the match reason line on the TenderCard does that).
 

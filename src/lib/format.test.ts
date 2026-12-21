@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { daysLeft, formatDateIST, formatINR } from './format';
+import { daysLeft, formatDateIST, formatINR, formatTimeIST } from './format';
 
 describe('formatINR', () => {
   it('shows crore with two decimals', () => {
@@ -65,6 +65,13 @@ describe('formatDateIST', () => {
 
   it('rejects an invalid date', () => {
     expect(() => formatDateIST('not a date')).toThrow(RangeError);
+  });
+});
+
+describe('formatTimeIST', () => {
+  it('shows the IST time of day with a lowercase am / pm', () => {
+    expect(formatTimeIST('2026-12-17T09:30:00Z')).toBe('3:00 pm');
+    expect(formatTimeIST('2026-12-17T18:35:00Z')).toBe('12:05 am');
   });
 });
 
