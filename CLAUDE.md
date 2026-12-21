@@ -2,6 +2,17 @@
 
 Read this first in every session. It tells you what this repo is, where the design lives and the rules the code must follow. If something here and the docs disagree, the docs in `docs/` win; tell the developer and update this file.
 
+## ⚠️ ALWAYS UPDATE THE DOCS WITH EVERY CHANGE
+
+**THIS IS THE MOST IMPORTANT RULE IN THIS REPO.**
+
+**WHENEVER YOU CHANGE ANYTHING — CODE, AN ENDPOINT, A FIELD, A TABLE, AN ERROR CODE, A METRIC, A DEPENDENCY, A FLOW OR A FOLDER — UPDATE THE MATCHING FILE IN `docs/` IN THE SAME PULL REQUEST.**
+
+- **The docs must always describe the code as it is now.** A PR that changes behaviour without changing the docs is not finished.
+- **If you are not sure which doc to change, search `docs/` for the name you changed and fix every place.**
+- **Mermaid diagrams are docs too: update them when the flow changes.**
+- **Say in the PR description which docs you updated.**
+
 ## What Nivida is
 
 Nivida collects government tenders from portals, reads them with AI, matches each tender to the businesses it fits and alerts users on WhatsApp and email. In the web app a user signs in with an email OTP, describes their business, sees ranked tenders, opens a tender, saves it and gives feedback (Relevant / Not relevant). Admins manage the portal sources.
@@ -93,4 +104,5 @@ Before saying a task is done: lint, typecheck and the relevant tests must pass.
 - Work phase by phase as in `frontend-lld.md` Section 8. Current phase: **Phase 1 — Foundation**. Update this line when a phase is finished.
 - Build atoms and molecules from `docs/design-system.md` before pages that use them.
 - One task = one branch = one pull request, with tests in the same PR.
+- **Update the docs in the same PR as the code (see the rule at the top).**
 - If the design or API needs to change, stop and say so. Docs change first, then code.

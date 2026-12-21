@@ -123,7 +123,7 @@ describe('api: ApiError mapping', () => {
 
   it('ignores malformed detail entries', async () => {
     server.use(
-      http.post(apiUrl('/me/profile'), () =>
+      http.post(apiUrl('/me/business_profile'), () =>
         HttpResponse.json(
           {
             error: {
@@ -137,7 +137,7 @@ describe('api: ApiError mapping', () => {
       ),
     );
 
-    const error = await catchApiError(api('/me/profile', { method: 'POST', body: '{}' }));
+    const error = await catchApiError(api('/me/business_profile', { method: 'POST', body: '{}' }));
 
     expect(error.details).toEqual([{ field: 'states', message: 'Pick one.' }]);
     expect(error.requestId).toBeUndefined();

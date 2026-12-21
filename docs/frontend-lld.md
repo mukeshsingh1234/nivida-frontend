@@ -223,12 +223,13 @@ export function useGiveFeedback() {
 | Route | Who | What it shows / does | API used |
 | :---- | :---- | :---- | :---- |
 | /login | Public | Email, then 6-digit code | POST /auth/otp/request, /verify |
-| /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/profile, POST /me/channels |
+| /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/business_profile, POST /me/channels |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
-| /settings/\* | User | Edit business paragraph and filters, manage channels, reset learned preferences | /me, /me/profile, /me/channels, /me/feedback/reset |
+| /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
+| /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then a confirmation with a link to Settings | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status, add/edit source, pause | /admin/sources |
 | /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors | /admin/sources/{id}/runs |
 | /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
