@@ -1,5 +1,5 @@
 /**
- * Error bodies exactly as in nivida-backend/docs/backend-lld.md, Appendix A.1 and A.2.
+ * Error bodies exactly as in nivida-backend/docs/api-contracts.md.
  */
 
 export interface ErrorBody {
