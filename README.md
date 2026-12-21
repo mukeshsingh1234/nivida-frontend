@@ -6,7 +6,7 @@ Built with Next.js 15, React 19, TypeScript, Tailwind CSS and TanStack Query. It
 
 ## Documents
 
-- [Architecture Document](docs/architecture.md): the whole system
+- [High Level Design](docs/architecture.md): root document, the whole system
 - [Frontend Low Level Design](docs/frontend-lld.md): how this repo is built
 - [Design System](docs/design-system.md): tokens and components
 - [Coding Guidelines](docs/coding-guidelines.md)
