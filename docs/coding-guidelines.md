@@ -57,7 +57,7 @@ component -> hook -> TanStack Query cache -> service -> api-client -> backend
 
 ## 6. Forms
 
-- React Hook Form with a Zod schema from the feature's `schemas.ts`. The schema mirrors the backend rules in Appendix A.
+- React Hook Form with a Zod schema from the feature's `schemas.ts`. The schema mirrors the backend rules in the backend `api-contracts.md`.
 - Show field errors under the field. Map a backend 422 `details[]` onto the matching fields.
 - Disable the submit button while submitting and show a spinner in it.
 
@@ -91,7 +91,7 @@ Use the helpers in `lib/format.ts` only: money in INR with lakh and crore, dates
 | E2E | Playwright + axe | Main journeys on the real backend stack, mobile viewport too |
 
 - Test what the user sees and does (`getByRole`, `userEvent`), not implementation details.
-- MSW handlers in `tests/mocks/` return the exact shapes from Appendix A, including error bodies.
+- MSW handlers in `tests/mocks/` return the exact shapes from the backend `api-contracts.md`, including error bodies.
 - Every bug fix comes with a test that fails without the fix.
 - Coverage at least 80% for `components/`, `features/` and `lib/`. A PR may not lower it.
 

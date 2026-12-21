@@ -1,6 +1,6 @@
 # Nivida - Frontend Low Level Design
 
-Mukesh Singh  \|  18 December 2026  \|  Version 1.2  \|  Based on Architecture Document v2.3
+Mukesh Singh  |  21 December 2026  |  Version 1.3  |  Based on [architecture.md](architecture.md) (High Level Design)
 
 ## 1. Scope
 
@@ -19,7 +19,7 @@ This document describes the Nivida web app: a separate repository that talks to 
 
 ## 2. Folder Structure
 
-Logic is feature-based, like Hills & Quills: each feature folder holds its hooks, services, schemas, types and tests. UI is organised by atomic design in components/: atoms, molecules and organisms. Routes in app/ are pages. A page is an organism like the others; its only job is to place the organisms of that screen in a layout.
+Logic is feature-based: each feature folder holds its hooks, services, schemas, types and tests. UI is organised by atomic design in components/: atoms, molecules and organisms. Routes in app/ are pages. A page is an organism like the others; its only job is to place the organisms of that screen in a layout.
 
 ```
 nivida-frontend/
@@ -69,9 +69,30 @@ nivida-frontend/
 
 ## 3. Layers and Rules
 
-![Figure 1](images/frontend-lld-image1.png)
+```mermaid
+flowchart LR
+    subgraph UI["UI: atomic design"]
+        direction TB
+        PG["Page (an organism)<br/>app/(user)/dashboard/page.tsx"]
+        OR["Organisms<br/>TenderCard, Header, FilterBar, OnboardingWizard"]
+        MO["Molecules (shared)<br/>FormField, FeedbackButtons, StatusBadge, DaysLeft"]
+        AT["Atoms (common to whole UI)<br/>Button, Input, Badge, Icon, Spinner"]
+        DS["Nivida Design System<br/>tokens.css + tailwind.config.ts"]
+        PG --> OR --> MO --> AT --> DS
+    end
+    subgraph DATA["Data: component to backend"]
+        direction TB
+        H["Hook<br/>useRecommendations, useGiveFeedback"]
+        TQ["TanStack Query cache<br/>cached by query key"]
+        SV["Service<br/>recommendationsService, feedbackService"]
+        AC["API client<br/>lib/api-client.ts"]
+        BE["Backend REST API /api/v1"]
+        H --> TQ --> SV --> AC --> BE
+    end
+    OR -->|calls hooks| H
+```
 
-*Figure 1: Frontend layers: atomic UI (left) and data flow from page to API (right)*
+*Frontend layers: atomic UI (left) and data flow from page to API (right)*
 
 | Layer | Responsibility | Example |
 | :---- | :---- | :---- |
@@ -97,19 +118,64 @@ Five pieces sit between what the user sees and the database. Each one has a sing
 | Hook (TanStack Query) | Holds server data in a cache in the browser, keyed by a query key such as \['recommendations', filters\]. Decides when to fetch: first load, when the cached copy is stale, on window focus, every 5 minutes for the feed. Two components asking for the same key share one request. Mutations (useGiveFeedback) send a change, update the cache at once, and refresh the queries it affects. | Never calls fetch itself; it only calls a service. | features/\<name\>/hooks/, lib/query-client.ts |
 | Service | One typed function per backend endpoint, for example recommendationsService.list(filters) and feedbackService.give(input). Builds the path, query string and body. Types come from api-types.ts, which is generated from the backend OpenAPI file. | No React, no caching, no error handling beyond passing ApiError up. | features/\<name\>/services/ |
 | API client | The one fetch wrapper every service uses. Adds the base URL and /api/v1, sends the session cookie (credentials: 'include'), sets JSON headers and a 15 second timeout. Turns the backend error body into an ApiError with code, message, status and field details. A 401 anywhere sends the user to /login. | Knows no endpoints and no React. | lib/api-client.ts |
-| Backend REST API | The Express server from the Backend LLD. JSON in and out under /api/v1, auth by the HttpOnly cookie. Every request, response and error code is listed in Backend LLD Appendix A. | Knows nothing about pages or the cache. | nivida-backend |
+| Backend REST API | The Express server from the Backend LLD. JSON in and out under /api/v1, auth by the HttpOnly cookie. Every request, response and error code is listed in the backend [api-contracts.md](https://github.com/mukeshsingh1234/nivida-backend/blob/main/docs/api-contracts.md). | Knows nothing about pages or the cache. | nivida-backend |
 
 So the chain is always: component \-\> hook \-\> TanStack Query cache \-\> service \-\> API client \-\> backend. Data comes back the same way and is kept in the cache under its query key, so going back to the dashboard shows the list at once while it quietly checks for new tenders.
 
-![Figure 2](images/frontend-lld-image2.png)
+```mermaid
+sequenceDiagram
+    participant DP as DashboardPage
+    participant TL as TenderList
+    participant H as useRecommendations
+    participant TQ as TanStack Query
+    participant SV as service + api-client
+    participant BE as Backend REST API
+    DP->>TL: render with filters from URL
+    TL->>H: useRecommendations(filters)
+    H->>TQ: useInfiniteQuery(key, fetchPage)
+    alt key in cache and fresh
+        TQ-->>H: cached data
+    else not cached or stale
+        TQ->>SV: recommendationsService.list()
+        SV->>BE: GET /api/v1/recommendations?limit=20
+        BE-->>SV: 200 { items, next_cursor }
+        SV-->>TQ: typed data (api-types.ts)
+        TQ->>TQ: store under ['recommendations', filters]
+    end
+    TQ-->>H: data, isLoading, error
+    H-->>TL: tenders
+    TL->>TL: render TenderCards / skeleton / error
+    Note over TQ,SV: later: refetch on window focus or every 5 min
+```
 
-*Figure 2: Reading data. The dashboard asks for recommendations; the backend is called only when the cache cannot answer.*
+*Reading data. The dashboard asks for recommendations; the backend is called only when the cache cannot answer.*
 
 **Reading.** TenderList calls useRecommendations(filters). TanStack Query looks up the key \['recommendations', filters\]. If a fresh copy is cached it returns it straight away and no request is made. If not, it calls recommendationsService.list(), which calls the API client, which sends GET /api/v1/recommendations?limit=20 with the cookie. The typed response is stored under the key and the component re-renders. The next page uses next\_cursor from the last response (infinite scroll).
 
-![Figure 3](images/frontend-lld-image3.png)
+```mermaid
+sequenceDiagram
+    participant FB as FeedbackButtons
+    participant H as useGiveFeedback
+    participant TQ as TanStack Query
+    participant SV as service + api-client
+    participant BE as Backend REST API
+    FB->>H: user taps Not relevant
+    H->>TQ: mutate({ tender_id, signal, reason })
+    TQ->>TQ: onMutate: update card in cache at once
+    TQ->>SV: feedbackService.give(input)
+    SV->>BE: POST /api/v1/feedback (cookie sent)
+    BE-->>SV: 201 Created or 4xx/5xx error JSON
+    SV-->>TQ: data or throws ApiError(code, message)
+    alt success
+        TQ->>TQ: invalidate ['recommendations']
+    else error
+        TQ->>TQ: roll back cache from snapshot
+    end
+    TQ-->>H: isSuccess / error
+    H-->>FB: toast: thanks, or error.message + retry
+```
 
-*Figure 3: Changing data. Feedback is shown at once and rolled back only if the backend refuses it.*
+*Changing data. Feedback is shown at once and rolled back only if the backend refuses it.*
 
 **Writing.** When the user taps Not relevant, useGiveFeedback first changes the card in the cache so the screen updates immediately, then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale so the list reloads with the new ranking. On an error the API client throws an ApiError, the hook puts the cached card back from the snapshot it took, and the toast shows error.message from the backend with a retry button.
 
