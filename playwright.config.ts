@@ -28,7 +28,8 @@ export default defineConfig({
     ? undefined
     : {
         command: 'npm run dev',
-        url: baseURL,
+        // Ready check: /login always answers 200 (there is no landing page at / yet).
+        url: `${baseURL}/login`,
         reuseExistingServer: !isCI,
         timeout: 120_000,
       },
