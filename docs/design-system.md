@@ -318,7 +318,7 @@ A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the
 
 * **Look:** size-header-height (60px) on a surface background with a size-header-border (3px) primary-500 bottom border; the wordmark uses the wordmark type style; links ink-muted (surface-muted on hover), the current one primary-600 on primary-50; the initials sit in a 32px primary-50 circle (radius-full) in primary-600, with "Signed in as <name>" for screen readers.
 
-* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md and closes on Escape, on a link and on a new page.
+* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
 
 * There is no logo yet: the wordmark is plain type.
 

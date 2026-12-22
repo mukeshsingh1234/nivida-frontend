@@ -97,7 +97,8 @@ export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) 
   );
 
   return (
-    <header className="relative border-b-header border-primary-500 bg-surface">
+    // z-10: the open mobile menu stays above the page content that follows the header.
+    <header className="relative z-10 border-b-header border-primary-500 bg-surface">
       <div className="flex h-header items-center gap-4 px-6 md:px-8">
         <NextLink href="/dashboard" className="rounded-sm text-wordmark text-primary-500">
           Nivida
