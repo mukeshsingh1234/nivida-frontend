@@ -25,6 +25,8 @@ describe('Header', () => {
     renderHeader();
     const banner = screen.getByRole('banner');
     expect(banner).toHaveClass('border-b-header', 'border-primary-500', 'bg-surface');
+    // The open mobile menu must stay above the page content that follows.
+    expect(banner).toHaveClass('relative', 'z-10');
     expect(banner.firstElementChild).toHaveClass('h-header');
   });
 
