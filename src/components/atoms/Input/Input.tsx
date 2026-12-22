@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -10,6 +10,8 @@ export interface InputProps extends Omit<
 > {
   /** The field has an error: danger border and aria-invalid="true". */
   invalid?: boolean;
+  /** Passed to the <input>, for example by React Hook Form's register(). */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Single-line text box. Always used inside a FormField, which adds the label. */

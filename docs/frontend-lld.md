@@ -30,7 +30,7 @@ nivida-frontend/
 │   │   │   ├── login/page.tsx            # email -> OTP
 │   │   │   └── f/[token]/page.tsx        # one-tap feedback from email: thank you + reason
 │   │   ├── (user)/                       # signed-in area, guarded
-│   │   │   ├── layout.tsx                # header, sidebar, session check
+│   │   │   ├── layout.tsx                # header, sidebar, session check (organism level, like a page)
 │   │   │   ├── onboarding/page.tsx       # 3-step wizard
 │   │   │   ├── dashboard/page.tsx        # recommended tenders
 │   │   │   ├── tenders/[id]/page.tsx     # tender detail
@@ -43,23 +43,26 @@ nivida-frontend/
 │   │   │                                 # Spinner, Link, Skeleton (common to the whole UI)
 │   │   └── molecules/                    # small: FormField, SearchBox, StatusBadge, DaysLeft, ScoreBar,
 │   │                                     # FeedbackButtons, ReasonChips, Pagination, Toast, EmptyState
-│   │                                     # large: Header, Sidebar, TenderCard, TenderList, FilterBar,
+│   │                                     # large: Header, LoginForm, Sidebar, TenderCard, TenderList, FilterBar,
 │   │                                     # OnboardingWizard steps, TenderDetail, DocumentsList,
 │   │                                     # VersionTimeline, ChannelList, SourceForm, RunsTable
 │   ├── features/                         # logic only, no UI
 │   │   ├── auth/   onboarding/   recommendations/   tenders/
 │   │   └── feedback/   settings/   admin/
-│   │       └── each feature: hooks/  services/  schemas.ts  types.ts  __tests__/
+│   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
+│   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
 │   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
 │   │   ├── api-types.ts                  # generated from OpenAPI - never edited by hand
 │   │   ├── query-client.ts               # TanStack Query defaults
+│   │   ├── form-errors.ts                # splits an ApiError into field errors and a form error
 │   │   └── format.ts                     # INR (lakh / crore), IST dates, days left
 │   ├── store/ui-store.ts                 # Zustand
 │   └── middleware.ts                     # redirects: no session -> /login, non-admin -> /dashboard
 ├── tests/
-│   ├── e2e/                              # Playwright specs
+│   ├── e2e/                              # Playwright specs (login.spec.ts reads the OTP from Mailpit)
+│   ├── integration/                      # whole pages and route layouts with the API mocked by MSW
 │   └── mocks/                            # MSW handlers and fixtures for unit/integration tests
 ├── public/
 ├── tailwind.config.ts                    # reads the design tokens
@@ -103,7 +106,9 @@ flowchart LR
 
 * Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules are everything above an atom, from small ones (FormField, FeedbackButtons, StatusBadge) to large ones (TenderCard, Header, FilterBar) that use smaller molecules; the page is the only organism and the only place that calls feature hooks. A level imports only from levels below it, never above, and features never import each other's internals.
 
-* Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema.
+* Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema. Until the backend publishes its OpenAPI file, a feature writes them in its types.ts from the backend api-contracts.md (features/auth/types.ts does this now) and moves to the generated types once `npm run gen:api` works.
+
+* A route layout.tsx (for example (user)/layout.tsx) sits at the page level: it may call feature hooks (useSession for the Header) and passes props down like a page. Atoms and molecules still never call hooks for data.
 
 * Server components are used for static pages (landing); interactive pages are client components using hooks.
 
@@ -221,7 +226,7 @@ export function useGiveFeedback() {
 
 | Route | Who | What it shows / does | API used |
 | :---- | :---- | :---- | :---- |
-| /login | Public | Email, then 6-digit code | POST /auth/otp/request, /verify |
+| /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/business_profile, POST /me/channels |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
@@ -252,7 +257,7 @@ export function useGiveFeedback() {
 
 * **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['admin','sources'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
-* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me; middleware.ts redirects signed-out users and non-admins.
+* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
 * **Forms:** React Hook Form with Zod schemas that mirror backend rules; backend 422 errors are shown on the matching field.
 
@@ -278,7 +283,7 @@ The same pyramid as the backend: many unit tests, fewer integration tests, a few
 | :---- | :---- | :---- | :---- |
 | Unit | lib/format (INR lakh/crore, IST dates, days left), Zod schemas, services (correct URL and body), hooks with mocked API, atoms and molecules in every state (Button, Badge, FormField, FeedbackButtons optimistic update and rollback, ReasonChips), large molecules with plain props: TenderCard badges and countdown, DocumentsList lock state; pages with MSW | Vitest, React Testing Library, MSW | Every push |
 | Integration | Whole pages with the API mocked: login with OTP, onboarding wizard all three steps, dashboard filters and infinite scroll, feedback then list refresh, settings channel verify, admin source form; middleware redirects | Vitest \+ RTL \+ MSW, Next.js test utilities | Every pull request |
-| End to end | Real browser on the full docker stack with seeded data: sign up with OTP from Mailpit \-\> onboarding \-\> see recommendations \-\> open tender \-\> mark Not relevant with reason \-\> list changes; email link /f/\[token\]; admin adds a source and sees runs; mobile viewport run of the main journey | Playwright (Chromium \+ mobile emulation) | Nightly, on merge to main, and before every phase review |
+| End to end | Real browser on the full docker stack with seeded data (the OTP is read from the Mailpit API at MAILPIT\_URL): sign up with OTP from Mailpit \-\> onboarding \-\> see recommendations \-\> open tender \-\> mark Not relevant with reason \-\> list changes; email link /f/\[token\]; admin adds a source and sees runs; mobile viewport run of the main journey | Playwright (Chromium \+ mobile emulation) | Nightly, on merge to main, and before every phase review |
 | Accessibility and visual | axe checks on every page in e2e; screenshots of key pages compared to the last approved ones | @axe-core/playwright, Playwright screenshots | With e2e |
 
 * **Coverage target:** at least 80 percent for components/, features/ and lib/; coverage cannot drop in a pull request.
