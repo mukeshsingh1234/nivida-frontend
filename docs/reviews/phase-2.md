@@ -1,6 +1,6 @@
 # Phase 2 (Collection) - review pack
 
-22 December 2026  |  PRs #6 (docs), #7 (molecules), #8 (admin pages)  |  Checklist from [frontend-lld.md](../frontend-lld.md) section 8
+22 December 2026  |  PRs #6 (docs), #7 (molecules), #8 (admin pages)  |  **Reviewed and approved; Phase 3 starts**  |  Checklist from [frontend-lld.md](../frontend-lld.md) section 8
 
 ## Exit criteria
 
