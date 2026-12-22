@@ -380,7 +380,7 @@ A large molecule (admin): the portal sources on /admin/sources with their health
 
 * **Columns:** Source (name as a Link to its runs page, base URL under it in body-sm ink-muted), Type ("Website" or "JSON API"), Schedule (the cron in mono, with "UTC" in caption), Status (StatusBadge source), Last run (StatusBadge run, with "41 found, 6 new" in body-sm and tabular figures), Last success and Next run (IST date and time, or "Never" / "Paused" in ink-muted), and an action: a small secondary "Pause" or "Resume" button that shows a Spinner while the request runs.
 
-* **Look:** a table on surface with border, radius-lg and shadow-sm; header row surface-muted with label ink-muted; cells body-sm with space-3 padding; rows divided by border. On narrow screens the table scrolls sideways inside its card.
+* **Look:** a table on surface with border, radius-lg and shadow-sm; header row surface-muted with label ink-muted; cells body-sm with space-3 padding; rows divided by border. Headers, dates, URLs and types stay on one line; on narrow screens the table scrolls sideways inside its card, never the page.
 
 * **Loading:** five rows of Skeleton lines, with aria-busy on the table. Empty: an EmptyState (the page provides it).
 
@@ -404,7 +404,7 @@ A large molecule (admin): the collection runs of one source, newest first, on /a
 
 * **The consumer provides** the runs (as GET /admin/sources/{id}/runs returns them), loading, hasMore, loadingMore and onLoadMore.
 
-* **Columns:** Started (IST date and time), Took (seconds, from started\_at to finished\_at, tabular figures), Status (StatusBadge run), Detail (the classifier result in words: OK, Rate limited, Needs JavaScript, Blocked, Captcha, Layout changed, Error; a dash when null), Found and New (tabular figures, right-aligned), Error (body-sm danger, wraps; a dash when null).
+* **Columns:** Started (IST date and time), Took (seconds, from started\_at to finished\_at, tabular figures), Status (StatusBadge run), Detail (the classifier result in words: OK, Rate limited, Needs JavaScript, Blocked, Captcha, Layout changed, Error; a dash when null), Found and New (tabular figures, right-aligned), Error (body-sm danger, up to max-w-sm wide before it wraps; a dash when null).
 
 * **Look and loading:** the same table look as SourcesTable. Under the table a secondary "Load more runs" button while there are more pages ("Loading…" while it runs).
 
