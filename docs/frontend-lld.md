@@ -45,7 +45,9 @@ nivida-frontend/
 │   │                                     # FeedbackButtons, ReasonChips, Pagination, Toast, EmptyState
 │   │                                     # large: Header, LoginForm, Sidebar, TenderCard, TenderList, FilterBar,
 │   │                                     # OnboardingWizard steps, TenderDetail, DocumentsList,
-│   │                                     # VersionTimeline, ChannelList, SourceForm, RunsTable
+│   │                                     # VersionTimeline, ChannelList, SourceForm, SourcesTable,
+│   │                                     # RunsTable; small: StatusBadge, EmptyState, Toast
+│   │                                     # shared/table.ts: table classes shared by the admin tables
 │   ├── features/                         # logic only, no UI
 │   │   ├── auth/   onboarding/   recommendations/   tenders/
 │   │   └── feedback/   settings/   admin/
