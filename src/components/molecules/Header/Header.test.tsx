@@ -68,6 +68,11 @@ describe('Header', () => {
     expect(screen.getByText('Signed in as Rakesh Sharma')).toHaveClass('sr-only');
   });
 
+  it('shows no initials while the user is not known yet', () => {
+    render(<Header currentPath="/dashboard" />);
+    expect(screen.queryByText(/Signed in as/)).toBeNull();
+  });
+
   it('opens and closes the mobile menu with the menu button', async () => {
     const user = userEvent.setup();
     renderHeader();

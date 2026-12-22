@@ -17,8 +17,11 @@ export interface HeaderLink {
 export interface HeaderProps {
   /** The current route, for example "/tenders/42". Sets aria-current="page" on its link. */
   currentPath: string;
-  /** The user's name for the initials. New users have no name yet: pass their email instead. */
-  userName: string;
+  /**
+   * The user's name for the initials. New users have no name yet: pass their email instead.
+   * Leave it out while the session is loading; the initials then stay empty.
+   */
+  userName?: string;
   /** Admin users see one more link, Admin. */
   isAdmin?: boolean;
 }
@@ -105,13 +108,17 @@ export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) 
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-50 text-label text-primary-600"
-            aria-hidden="true"
-          >
-            {initialsOf(userName)}
-          </span>
-          <span className="sr-only">Signed in as {userName}</span>
+          {userName && (
+            <>
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-50 text-label text-primary-600"
+                aria-hidden="true"
+              >
+                {initialsOf(userName)}
+              </span>
+              <span className="sr-only">Signed in as {userName}</span>
+            </>
+          )}
           <div className="md:hidden">
             <Button
               variant="ghost"
