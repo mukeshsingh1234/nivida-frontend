@@ -440,7 +440,7 @@ A large molecule: the whole tender on /tenders/[id], as GET /tenders/{id} return
   7. "More details": the other facts as a two-column list of label and value, with the page in caption. Left out when empty.
   8. "Documents": DocumentsList.
   9. "Changes": VersionTimeline.
-  10. "Published on": the source portals, each a Link to the tender on that portal (opens in a new tab, external icon).
+  10. "Published on": the source portals, each a Link to the tender on that portal (opens in a new tab).
 
 * **Low-confidence fields** (those in low\_confidence\_fields): the value gets a neutral Badge "Verify" with a help icon, and one note above the key facts says "Fields marked Verify were read by AI with less certainty. Check them in the documents." The note shows only when at least one field is marked. The badge is a word, so colour never carries the meaning.
 
@@ -459,7 +459,7 @@ A large molecule: the files of a tender and whether the user can open them.
   * protected: a lock icon, a locked Badge "Password protected" and a Link "Open on portal".
   * login\_required: a lock icon, a locked Badge "Login needed" and a Link "Open on portal".
   * failed: a lock icon, a neutral Badge "Couldn't open" and a Link "Open on portal".
-  The portal link opens in a new tab with an external icon; its label names the file for screen readers ("Open NIT.pdf on portal").
+  The portal link opens in a new tab; its label names the file for screen readers ("Open NIT.pdf on portal").
 
 * **File size** is not shown yet: the API does not send it. It is shown after the API adds size\_bytes (see frontend-lld.md, section 4).
 
