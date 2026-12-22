@@ -65,6 +65,7 @@ const config: Config = {
       label: typeStyle('label'),
       caption: typeStyle('caption'),
       mono: typeStyle('mono'),
+      wordmark: typeStyle('wordmark'),
     },
     spacing: {
       0: '0',
@@ -97,6 +98,10 @@ const config: Config = {
       },
       height: {
         checkbox: 'var(--nv-size-checkbox)',
+        header: 'var(--nv-size-header-height)',
+      },
+      borderWidth: {
+        header: 'var(--nv-size-header-border)',
       },
       minHeight: {
         textarea: 'var(--nv-size-textarea-min)',

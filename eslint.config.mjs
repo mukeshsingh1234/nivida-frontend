@@ -27,12 +27,7 @@ const zones = [
   // Atoms use tokens only.
   {
     target: './src/components/atoms',
-    from: [
-      './src/components/molecules',
-      './src/features',
-      './src/store',
-      './src/app',
-    ],
+    from: ['./src/components/molecules', './src/features', './src/store', './src/app'],
     message: `${LAYER_MESSAGE} Atoms use tokens only.`,
   },
   // Molecules (small and large) use atoms and smaller molecules and take props only.
