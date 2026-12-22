@@ -47,7 +47,7 @@ Ask before adding a new dependency.
 
 ## Architecture in two rules
 
-**UI is atomic design.** `components/atoms` (Button, Input, Badge...) are common to the whole UI. `components/molecules` (FormField, FeedbackButtons, DaysLeft...) combine atoms. `components/organisms` (TenderCard, Header, FilterBar...) are full sections of a screen. A page in `app/` is also an organism: it only places other organisms in a layout. A level imports only from levels below it.
+**UI is atomic design.** `components/atoms` (Button, Input, Badge...) are common to the whole UI. `components/molecules` (FormField, FeedbackButtons, DaysLeft...) combine atoms. Everything bigger than an atom is a molecule too, from small ones (FormField, DaysLeft) to large ones (TenderCard, Header, FilterBar, DocumentsList); a molecule may use atoms and smaller molecules. **The only organism is the page** in `app/`: it calls the feature hooks, passes data and callbacks down as props, and places molecules in a layout. Atoms and molecules only take props. A level imports only from levels below it. There is no `components/organisms` folder.
 
 **Data always flows the same way:**
 
@@ -73,8 +73,8 @@ Logic lives in `features/<name>/` (hooks, services, schemas, types). UI lives in
 ## Folder map
 
 ```
-src/app/                 routes: (public), (user), (admin); each page.tsx is an organism
-src/components/          atoms/, molecules/, organisms/   (UI only)
+src/app/                 routes: (public), (user), (admin); each page.tsx is the organism (the only one)
+src/components/          atoms/, molecules/   (UI only, props only)
 src/features/<name>/     hooks/, services/, schemas.ts, types.ts, __tests__/   (logic only)
 src/lib/                 api-client.ts, api-types.ts, query-client.ts, format.ts
 src/styles/tokens.css    design tokens

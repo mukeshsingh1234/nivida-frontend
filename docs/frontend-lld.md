@@ -4,12 +4,12 @@ Mukesh Singh  |  21 December 2026  |  Version 1.3  |  Based on [architecture.md]
 
 ## 1. Scope
 
-This document describes the Nivida web app: a separate repository that talks to the backend only through its REST API. It covers the stack, folder structure, the design system and the atomic component model (atoms, molecules, organisms), layers, pages, main components, state and data flow, the feedback flow, error handling, testing strategy and the phase-wise plan. Backend details are in the Backend LLD.
+This document describes the Nivida web app: a separate repository that talks to the backend only through its REST API. It covers the stack, folder structure, the design system and the atomic component model (atoms, molecules, and the page as the only organism), layers, pages, main components, state and data flow, the feedback flow, error handling, testing strategy and the phase-wise plan. Backend details are in the Backend LLD.
 
 | Item | Choice |
 | :---- | :---- |
 | Framework | Next.js 15 (App Router) \+ React 19 \+ TypeScript (strict) |
-| Styling | Tailwind CSS with the Nivida design system tokens (primary colour \#2f80ad); components built with atomic design in components/atoms, molecules and organisms |
+| Styling | Tailwind CSS with the Nivida design system tokens (primary colour \#2f80ad); components built with atomic design in components/atoms and components/molecules; pages are the organisms |
 | Server state | TanStack Query (caching, retries, optimistic updates) |
 | Forms | React Hook Form \+ Zod |
 | UI state | Zustand (sidebar, filters) \- only state that is not server data |
@@ -19,12 +19,12 @@ This document describes the Nivida web app: a separate repository that talks to 
 
 ## 2. Folder Structure
 
-Logic is feature-based: each feature folder holds its hooks, services, schemas, types and tests. UI is organised by atomic design in components/: atoms, molecules and organisms. Routes in app/ are pages. A page is an organism like the others; its only job is to place the organisms of that screen in a layout.
+Logic is feature-based: each feature folder holds its hooks, services, schemas, types and tests. UI is organised by atomic design in components/: atoms and molecules. Routes in app/ are pages, and a page is the only organism: it calls the feature hooks, passes data and callbacks to molecules as props, and places them in a layout.
 
 ```
 nivida-frontend/
 ├── src/
-│   ├── app/                              # routes; each page.tsx is an organism
+│   ├── app/                              # routes; each page.tsx is the organism (the only one)
 │   │   ├── (public)/
 │   │   │   ├── page.tsx                  # landing page
 │   │   │   ├── login/page.tsx            # email -> OTP
@@ -41,10 +41,10 @@ nivida-frontend/
 │   ├── components/                       # UI only, built from the design system
 │   │   ├── atoms/                        # Button, Input, Textarea, Select, Checkbox, Badge, Icon,
 │   │   │                                 # Spinner, Link, Skeleton (common to the whole UI)
-│   │   ├── molecules/                    # FormField, SearchBox, StatusBadge, DaysLeft, ScoreBar,
-│   │   │                                 # FeedbackButtons, ReasonChips, Pagination, Toast, EmptyState
-│   │   └── organisms/                    # Header, Sidebar, TenderCard, TenderList, FilterBar,
-│   │                                     # OnboardingWizard, TenderDetail, DocumentsList,
+│   │   └── molecules/                    # small: FormField, SearchBox, StatusBadge, DaysLeft, ScoreBar,
+│   │                                     # FeedbackButtons, ReasonChips, Pagination, Toast, EmptyState
+│   │                                     # large: Header, Sidebar, TenderCard, TenderList, FilterBar,
+│   │                                     # OnboardingWizard steps, TenderDetail, DocumentsList,
 │   │                                     # VersionTimeline, ChannelList, SourceForm, RunsTable
 │   ├── features/                         # logic only, no UI
 │   │   ├── auth/   onboarding/   recommendations/   tenders/
@@ -73,12 +73,11 @@ nivida-frontend/
 flowchart LR
     subgraph UI["UI: atomic design"]
         direction TB
-        PG["Page (an organism)<br/>app/(user)/dashboard/page.tsx"]
-        OR["Organisms<br/>TenderCard, Header, FilterBar, OnboardingWizard"]
-        MO["Molecules (shared)<br/>FormField, FeedbackButtons, StatusBadge, DaysLeft"]
+        PG["Page (the only organism)<br/>app/(user)/dashboard/page.tsx"]
+        MO["Molecules (props only)<br/>large: TenderCard, Header, FilterBar<br/>small: FormField, FeedbackButtons, DaysLeft"]
         AT["Atoms (common to whole UI)<br/>Button, Input, Badge, Icon, Spinner"]
         DS["Nivida Design System<br/>tokens.css + tailwind.config.ts"]
-        PG --> OR --> MO --> AT --> DS
+        PG --> MO --> AT --> DS
     end
     subgraph DATA["Data: component to backend"]
         direction TB
@@ -89,20 +88,20 @@ flowchart LR
         BE["Backend REST API /api/v1"]
         H --> TQ --> SV --> AC --> BE
     end
-    OR -->|calls hooks| H
+    PG -->|calls hooks| H
 ```
 
 *Frontend layers: atomic UI (left) and data flow from page to API (right)*
 
 | Layer | Responsibility | Example |
 | :---- | :---- | :---- |
-| Page | Route file. A page is an organism: it arranges other organisms in a layout and reads URL params. No fetch calls and no own styling. | app/(user)/dashboard/page.tsx |
-| Organism / molecule / atom | UI from the design system. Organisms get data and actions from hooks; molecules and atoms only receive props. | TenderCard, FeedbackButtons, Button |
+| Page (the only organism) | Route file. Reads URL params, calls the feature hooks, passes data and callbacks to molecules and places them in a layout. No fetch calls; only layout classes. | app/(user)/dashboard/page.tsx |
+| Molecule / atom | UI from the design system. They only receive props (data and callbacks); they never call hooks for data. | TenderCard, FeedbackButtons, Button |
 | Hook | Wraps TanStack Query: query keys, caching, mutations, optimistic updates, invalidation | useRecommendations(filters), useGiveFeedback() |
 | Service | One function per API endpoint; typed request and response; no React | feedbackService.give({tender\_id, signal, reason}) |
 | API client | fetch with credentials: 'include', base URL, timeout, maps error JSON to ApiError | lib/api-client.ts |
 
-* Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules (FormField, FeedbackButtons, StatusBadge) are shared combinations of atoms; organisms (TenderCard, Header, FilterBar) are complete sections, and a page is also an organism that places those sections on the screen. A level imports only from levels below it, never above, and features never import each other's internals.
+* Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules are everything above an atom, from small ones (FormField, FeedbackButtons, StatusBadge) to large ones (TenderCard, Header, FilterBar) that use smaller molecules; the page is the only organism and the only place that calls feature hooks. A level imports only from levels below it, never above, and features never import each other's internals.
 
 * Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema.
 
@@ -239,13 +238,13 @@ export function useGiveFeedback() {
 
 | Component | Props / behaviour |
 | :---- | :---- |
-| TenderCard (organism) | tender, match (score, reason), onOpen. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
-| FeedbackButtons (molecule) | tenderId, current signal. Relevant / Not relevant; Not relevant opens ReasonChips. Optimistic: the card updates at once, rolls back with a toast if the request fails. |
+| TenderCard (molecule) | tender, match (score, reason), feedback, onOpen, onFeedback. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
+| FeedbackButtons (molecule) | current signal, onChange(signal, reason). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes onChange from useGiveFeedback, which updates the card at once and rolls back with a toast if the request fails. |
 | ReasonChips (molecule) | Chips: wrong work type, wrong location, value mismatch, not eligible, duplicate; optional; for location and value it offers "Update my filters". |
-| BusinessDescriptionStep (part of OnboardingWizard organism) | Textarea (50-1000 characters, Zod), example paragraphs, debounced preview of matching tenders. |
-| DocumentsList (organism) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
-| VersionTimeline (organism) | Each amendment with date and the AI change note, newest first. |
-| SourceForm (organism, admin) | Type select (website / api\_json); fields change with the type; JSON config validated before save. |
+| BusinessDescriptionStep (molecule, a step of the onboarding page) | Textarea (50-1000 characters, Zod), example paragraphs, debounced preview of matching tenders. |
+| DocumentsList (molecule) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
+| VersionTimeline (molecule) | Each amendment with date and the AI change note, newest first. |
+| SourceForm (molecule, admin) | Type select (website / api\_json); fields change with the type; JSON config validated before save. |
 
 **Design system.** All colours, type, spacing and components come from the [Nivida Design System](design-system.md) document, which lists every token, type style and component with a preview. The brand colour is blue \#2f80ad (primary-500) for the header, wordmark, focus ring, score bar and icons; buttons and link text use the slightly darker primary-600 (\#266f97) so normal-size white text stays readable (5.5:1), with lighter tints for selected rows and hover; green, amber and red are kept for status (success, warning, error), so status never depends on the brand colour. The tokens are exported to styles/tokens.css and tailwind.config.ts, so components use classes such as bg-primary instead of raw colour codes. Every atom and molecule in the design system has its states (default, hover, focus, disabled, error, loading) defined before it is built.
 
@@ -277,7 +276,7 @@ The same pyramid as the backend: many unit tests, fewer integration tests, a few
 
 | Level | What is tested | Tools | When it runs |
 | :---- | :---- | :---- | :---- |
-| Unit | lib/format (INR lakh/crore, IST dates, days left), Zod schemas, services (correct URL and body), hooks with mocked API, atoms and molecules in every state (Button, Badge, FormField, FeedbackButtons optimistic update and rollback, ReasonChips), organisms alone: TenderCard badges and countdown, DocumentsList lock state | Vitest, React Testing Library, MSW | Every push |
+| Unit | lib/format (INR lakh/crore, IST dates, days left), Zod schemas, services (correct URL and body), hooks with mocked API, atoms and molecules in every state (Button, Badge, FormField, FeedbackButtons optimistic update and rollback, ReasonChips), large molecules with plain props: TenderCard badges and countdown, DocumentsList lock state; pages with MSW | Vitest, React Testing Library, MSW | Every push |
 | Integration | Whole pages with the API mocked: login with OTP, onboarding wizard all three steps, dashboard filters and infinite scroll, feedback then list refresh, settings channel verify, admin source form; middleware redirects | Vitest \+ RTL \+ MSW, Next.js test utilities | Every pull request |
 | End to end | Real browser on the full docker stack with seeded data: sign up with OTP from Mailpit \-\> onboarding \-\> see recommendations \-\> open tender \-\> mark Not relevant with reason \-\> list changes; email link /f/\[token\]; admin adds a source and sees runs; mobile viewport run of the main journey | Playwright (Chromium \+ mobile emulation) | Nightly, on merge to main, and before every phase review |
 | Accessibility and visual | axe checks on every page in e2e; screenshots of key pages compared to the last approved ones | @axe-core/playwright, Playwright screenshots | With e2e |

@@ -28,11 +28,12 @@ A component folder holds `Component.tsx`, `Component.test.tsx` and an `index.ts`
 | Level | What it is | May use | May not |
 | --- | --- | --- | --- |
 | Atom | Smallest UI piece: Button, Input, Badge, Icon, Spinner | Tokens only | Other components, hooks with data |
-| Molecule | A few atoms with one job: FormField, FeedbackButtons, DaysLeft | Atoms | Organisms, data hooks |
-| Organism | A full section: TenderCard, Header, FilterBar, OnboardingWizard | Atoms, molecules, feature hooks | Other pages |
-| Page | An organism that places other organisms in a layout | Organisms, route params | Its own styling, fetch calls |
+| Molecule | Everything between an atom and a page. Small: FormField, FeedbackButtons, DaysLeft. Large: TenderCard, Header, FilterBar, DocumentsList, OnboardingWizard steps | Atoms, smaller molecules | Feature hooks, store, pages, fetch |
+| Page (the only organism) | Route file in app/. Calls feature hooks, reads route params, passes data and callbacks to molecules, places them in a layout | Molecules, atoms, feature hooks, store | Fetch calls, styling beyond layout (grid, flex, gap) |
 
-- Atoms and molecules only take props. Organisms may call feature hooks.
+- Only pages are organisms. There is no components/organisms folder.
+- Atoms and molecules only take props. Only the page calls feature hooks and passes data and callbacks down.
+- A large molecule may use smaller molecules, but two molecules never import each other.
 - Never restyle an atom inside a feature. Add a variant to the atom (`variant="danger"`) and use it everywhere.
 - Every atom and molecule has all its states: default, hover, focus, disabled, loading, error, as in the design system.
 
@@ -86,7 +87,7 @@ Use the helpers in `lib/format.ts` only: money in INR with lakh and crore, dates
 
 | Level | Tools | What |
 | --- | --- | --- |
-| Unit | Vitest, React Testing Library, MSW | `lib/format`, schemas, services (URL and body), hooks, every atom and molecule in every state, organisms alone |
+| Unit | Vitest, React Testing Library, MSW | `lib/format`, schemas, services (URL and body), hooks, every atom and molecule in every state (large molecules such as TenderCard with plain props), pages with MSW |
 | Integration | Vitest + RTL + MSW | Whole pages with the API mocked: login, onboarding, dashboard, feedback, settings, admin source form |
 | E2E | Playwright + axe | Main journeys on the real backend stack, mobile viewport too |
 

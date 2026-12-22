@@ -29,24 +29,18 @@ const zones = [
     target: './src/components/atoms',
     from: [
       './src/components/molecules',
-      './src/components/organisms',
       './src/features',
       './src/store',
       './src/app',
     ],
     message: `${LAYER_MESSAGE} Atoms use tokens only.`,
   },
-  // Molecules use atoms; no organisms and no data hooks.
+  // Molecules (small and large) use atoms and smaller molecules and take props only.
+  // The page is the only organism and the only place that calls feature hooks.
   {
     target: './src/components/molecules',
-    from: ['./src/components/organisms', './src/features', './src/store', './src/app'],
-    message: `${LAYER_MESSAGE} Molecules use atoms and take props only.`,
-  },
-  // Organisms use atoms, molecules and feature hooks; never pages.
-  {
-    target: './src/components/organisms',
-    from: ['./src/app'],
-    message: `${LAYER_MESSAGE} Organisms never import pages.`,
+    from: ['./src/features', './src/store', './src/app'],
+    message: `${LAYER_MESSAGE} Molecules use atoms and other molecules and take props only; only pages call hooks.`,
   },
   // Features are logic only.
   {

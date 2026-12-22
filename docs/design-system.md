@@ -84,7 +84,7 @@ Families: sans \= "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, \-appl
 | :---- | :---- | :---- | :---- |
 | display | 32px / 40px | 700 | Landing page hero and empty-state headline only. |
 | h1 | 24px / 32px | 700 | Page title, one per page. |
-| h2 | 20px / 28px | 600 | Section title inside a page; organism titles such as the onboarding step. |
+| h2 | 20px / 28px | 600 | Section title inside a page; titles of large sections such as the onboarding step. |
 | h3 | 16px / 24px | 600 | TenderCard title, table section, dialog title. |
 | body | 15px / 22px | 400 | Default text: descriptions, AI summaries, form help. |
 | body-sm | 13px / 20px | 400 | Secondary lines: organisation, location, dates, table cells. |
@@ -141,11 +141,9 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 * **Atoms** (Button, Input, Checkbox, Badge, Spinner) are common to the whole UI. Use them as they are; never restyle an atom inside a feature. A new need becomes a new variant here first.
 
-* **Molecules** (FormField, FeedbackButtons, DaysLeft, ScoreBar) are small groups of atoms with one job, shared across pages.
+* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar) group a few atoms for one job. Large ones (TenderCard, Header; later FilterBar, OnboardingWizard steps, TenderDetail, DocumentsList, VersionTimeline, SourceForm) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
 
-* **Organisms** (TenderCard, Header; later FilterBar, OnboardingWizard, TenderDetail, DocumentsList, VersionTimeline, SourceForm) are complete sections of a screen. Organisms may call hooks for data; atoms and molecules only take props.
-
-* **A page is also an organism.** It arranges other organisms in a layout and adds no styling of its own.
+* **The page is the only organism.** It calls the hooks for data, passes data and callbacks to molecules, and places them in a layout. It adds no styling of its own beyond layout.
 
 * Class names follow the component: nv-btn, nv-input, nv-badge--warning, nv-card\_\_title.
 
@@ -303,13 +301,13 @@ A molecule: how well a tender fits the business, from the recommendation score (
 
 * **Don't** colour it red or green: a low score is not an error. Sort by it; don't explain it here (the match reason line on the TenderCard does that).
 
-## 5.3 Organisms
+## 5.3 Large molecules
 
 ### Header
 
 ![Diagram](images/design-system-image10.png)
 
-An organism: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
+A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
 
 * **The consumer provides** the current route (sets aria-current="page") and the user's name for the initials.
 
@@ -323,9 +321,9 @@ An organism: the top bar of the signed-in app. The wordmark "Nivida" in the bran
 
 ![Diagram](images/design-system-image11.png)
 
-An organism: one recommended tender on the dashboard and in Saved. Built only from atoms and molecules: Badge, ScoreBar, DaysLeft, FeedbackButtons.
+A large molecule: one recommended tender on the dashboard and in Saved. Built from atoms and smaller molecules: Badge, ScoreBar, DaysLeft, FeedbackButtons.
 
-* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) and onOpen; feedback comes from useGiveFeedback.
+* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets onFeedback from useGiveFeedback and passes it down.
 
 * **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
 
