@@ -18,6 +18,7 @@ import { ScoreBar } from '@/components/molecules/ScoreBar';
 
 import { AdminPreview } from './AdminPreview';
 import { Row, Section } from './Section';
+import { TenderPreview } from './TenderPreview';
 
 /**
  * Development-only preview of every atom and molecule in every state.
@@ -180,6 +181,7 @@ export default function ComponentsPreviewPage() {
       </Section>
 
       <AdminPreview />
+      <TenderPreview />
     </main>
   );
 }
