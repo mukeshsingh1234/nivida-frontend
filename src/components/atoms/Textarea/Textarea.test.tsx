@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Textarea } from './Textarea';
@@ -32,5 +33,18 @@ describe('Textarea', () => {
       'true',
     );
     expect(screen.getByRole('textbox', { name: 'Disabled' })).toBeDisabled();
+  });
+
+  it('passes ref to the textarea element', () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<Textarea aria-label="Settings" ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole('textbox', { name: 'Settings' }));
+  });
+
+  it('uses the mono type style for codes', () => {
+    render(<Textarea aria-label="Code" mono />);
+    const field = screen.getByRole('textbox', { name: 'Code' });
+    expect(field).toHaveClass('font-mono', 'text-mono');
+    expect(field).not.toHaveClass('text-body');
   });
 });

@@ -50,4 +50,11 @@ describe('Input', () => {
     render(<Input aria-label="Email" ref={ref} />);
     expect(ref.current).toBe(screen.getByRole('textbox', { name: 'Email' }));
   });
+
+  it('uses the mono type style for codes', () => {
+    render(<Input aria-label="Code" mono />);
+    const field = screen.getByRole('textbox', { name: 'Code' });
+    expect(field).toHaveClass('font-mono', 'text-mono');
+    expect(field).not.toHaveClass('text-body');
+  });
 });
