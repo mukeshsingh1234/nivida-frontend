@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Input } from './Input';
@@ -42,5 +43,11 @@ describe('Input', () => {
   it('accepts other input types', () => {
     render(<Input aria-label="Email" type="email" />);
     expect(screen.getByRole('textbox')).toHaveAttribute('type', 'email');
+  });
+
+  it('passes ref to the input element', () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<Input aria-label="Email" ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole('textbox', { name: 'Email' }));
   });
 });

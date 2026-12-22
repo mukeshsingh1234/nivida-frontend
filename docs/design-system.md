@@ -174,7 +174,7 @@ An atom: one action the user can take, in four variants and two sizes. Common to
 
 An atom: a single-line text box (input.nv-input) or a multi-line one (textarea.nv-input). Always used inside a FormField molecule, which adds the label, help text and error.
 
-* **The consumer provides** value, onChange, placeholder (an example, never the label), aria-invalid="true" when the field has an error, and disabled.
+* **The consumer provides** value, onChange, placeholder (an example, never the label), aria-invalid="true" when the field has an error, and disabled. A ref is passed to the input, so a form library can register it.
 
 * **Sizes:** 40px high; textarea at least 96px and resizable vertically. Text is body, placeholder ink-subtle.
 
@@ -321,6 +321,20 @@ A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the
 * Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
 
 * There is no logo yet: the wordmark is plain type.
+
+### LoginForm
+
+A large molecule: the sign-in card of /login. The wordmark, the h1 "Sign in", then one of two steps.
+
+* **Email step:** a FormField "Email" (type email, autocomplete email) and a full-width primary "Send code" button ("Sending code…" while it runs).
+
+* **Code step:** the backend message after the code was sent (role status, body-sm ink-muted), a FormField "6-digit code" (numeric keyboard, autocomplete one-time-code, help "The code works for 10 minutes."), a full-width primary "Sign in" button ("Signing in…"), and two small ghost buttons: "Use another email" and "Send a new code".
+
+* **The consumer provides** the step, the email, the input bindings from the form library, the field errors, a form error, the notice, the busy states and the four callbacks. Props only; the page owns the forms and the requests.
+
+* **Errors:** field errors under the field (FormField); any other error, such as a rate limit, in an inline banner above the form (role alert, danger-bg, danger text with the alert icon, radius-lg), worded as the backend sent it.
+
+* **Look:** surface card with border, shadow-sm and radius-lg, at most max-w-sm wide, padding space-4 on mobile and space-5 on desktop, centred on the canvas.
 
 ### TenderCard
 

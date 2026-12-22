@@ -25,9 +25,33 @@ export const errors = {
   ]),
   unauthenticated: errorBody('UNAUTHENTICATED', 'Please sign in to continue.'),
   forbidden: errorBody('FORBIDDEN', "You don't have access to this page."),
+  otpInvalid: errorBody('OTP_INVALID', 'The code is wrong or has expired. Request a new one.'),
+  otpLocked: errorBody('OTP_LOCKED', 'Too many wrong codes. Try again in 15 minutes.'),
+  otpRateLimited: errorBody('RATE_LIMITED', 'Too many codes requested. Try again after an hour.'),
   tenderNotFound: errorBody('TENDER_NOT_FOUND', "This tender doesn't exist or was removed."),
   internal: errorBody(
     'INTERNAL_ERROR',
     'Something went wrong on our side. Please try again in a few minutes.',
   ),
+} as const;
+
+/** Accounts responses from api-contracts.md. */
+export const authFixtures = {
+  validCode: '482913',
+  otpRequested: {
+    message: 'If this email can sign in, we have sent a 6-digit code.',
+    expires_in: 600,
+  },
+  verified: {
+    user: { id: 812, email: 'owner@sharmabuilders.in', name: null, role: 'user' },
+    is_new: false,
+  },
+  me: {
+    id: 812,
+    email: 'owner@sharmabuilders.in',
+    name: 'Rakesh Sharma',
+    phone: '+919876543210',
+    role: 'user',
+    created_at: '2026-12-18T06:10:00Z',
+  },
 } as const;

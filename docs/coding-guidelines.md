@@ -29,7 +29,7 @@ A component folder holds `Component.tsx`, `Component.test.tsx` and an `index.ts`
 | --- | --- | --- | --- |
 | Atom | Smallest UI piece: Button, Input, Badge, Icon, Spinner | Tokens only | Other components, hooks with data |
 | Molecule | Everything between an atom and a page. Small: FormField, FeedbackButtons, DaysLeft. Large: TenderCard, Header, FilterBar, DocumentsList, OnboardingWizard steps | Atoms, smaller molecules | Feature hooks, store, pages, fetch |
-| Page (the only organism) | Route file in app/. Calls feature hooks, reads route params, passes data and callbacks to molecules, places them in a layout | Molecules, atoms, feature hooks, store | Fetch calls, styling beyond layout (grid, flex, gap) |
+| Page (the only organism) | Route file in app/ (page.tsx, and a route layout.tsx such as (user)/layout.tsx). Calls feature hooks, reads route params, passes data and callbacks to molecules, places them in a layout | Molecules, atoms, feature hooks, store | Fetch calls, styling beyond layout (grid, flex, gap) |
 
 - Only pages are organisms. There is no components/organisms folder.
 - Atoms and molecules only take props. Only the page calls feature hooks and passes data and callbacks down.
@@ -59,7 +59,7 @@ component -> hook -> TanStack Query cache -> service -> api-client -> backend
 ## 6. Forms
 
 - React Hook Form with a Zod schema from the feature's `schemas.ts`. The schema mirrors the backend rules in the backend `api-contracts.md`.
-- Show field errors under the field. Map a backend 422 `details[]` onto the matching fields.
+- Show field errors under the field. Map a backend 422 `details[]` onto the matching fields with `splitApiError()` from `lib/form-errors.ts`; it also puts chosen error codes (OTP_INVALID) under a field and returns every other message for the form.
 - Disable the submit button while submitting and show a spinner in it.
 
 ## 7. Errors, loading and empty states
