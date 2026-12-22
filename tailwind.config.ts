@@ -103,6 +103,10 @@ const config: Config = {
       borderWidth: {
         header: 'var(--nv-size-header-border)',
       },
+      maxWidth: {
+        content: 'var(--nv-size-content)',
+        'content-wide': 'var(--nv-size-content-wide)',
+      },
       minHeight: {
         textarea: 'var(--nv-size-textarea-min)',
       },

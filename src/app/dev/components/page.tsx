@@ -1,6 +1,5 @@
 import { Bookmark, Check, Dot, Lock, Pencil, X } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
 
 import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
@@ -17,25 +16,15 @@ import { FormField } from '@/components/molecules/FormField';
 import { Header } from '@/components/molecules/Header';
 import { ScoreBar } from '@/components/molecules/ScoreBar';
 
+import { AdminPreview } from './AdminPreview';
+import { Row, Section } from './Section';
+
 /**
  * Development-only preview of every atom and molecule in every state.
  * Not a product page: it returns 404 in production builds.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-sm">
-      <h2 className="text-h2 text-ink">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Row({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center gap-2">{children}</div>;
-}
 
 export default function ComponentsPreviewPage() {
   if (process.env.NODE_ENV === 'production') notFound();
@@ -189,6 +178,8 @@ export default function ComponentsPreviewPage() {
         <Header currentPath="/dashboard" userName="Rakesh Sharma" />
         <Header currentPath="/admin/sources" userName="owner@sharmabuilders.in" isAdmin />
       </Section>
+
+      <AdminPreview />
     </main>
   );
 }

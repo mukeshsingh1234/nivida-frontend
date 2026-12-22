@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Select } from './Select';
@@ -47,5 +48,13 @@ describe('Select', () => {
     );
     expect(screen.getByRole('combobox', { name: 'Invalid' })).toHaveClass('border-danger');
     expect(screen.getByRole('combobox', { name: 'Disabled' })).toBeDisabled();
+  });
+
+  it('passes ref to the select element', () => {
+    const ref = createRef<HTMLSelectElement>();
+    render(
+      <Select aria-label="Type" options={[{ value: 'website', label: 'Website' }]} ref={ref} />,
+    );
+    expect(ref.current).toBe(screen.getByRole('combobox', { name: 'Type' }));
   });
 });

@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import type { SelectHTMLAttributes } from 'react';
+import type { Ref, SelectHTMLAttributes } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -19,6 +19,8 @@ export interface SelectProps extends Omit<
   /** Text of an empty first option, for example "Choose a type". */
   placeholder?: string;
   invalid?: boolean;
+  /** Passed to the <select>, for example by React Hook Form's register(). */
+  ref?: Ref<HTMLSelectElement>;
 }
 
 /** Native select with the Input look and a chevron. Used inside a FormField. */

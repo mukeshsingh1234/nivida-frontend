@@ -176,7 +176,7 @@ An atom: one action the user can take, in four variants and two sizes. Common to
 
 An atom: a single-line text box (input.nv-input) or a multi-line one (textarea.nv-input). Always used inside a FormField molecule, which adds the label, help text and error.
 
-* **The consumer provides** value, onChange, placeholder (an example, never the label), aria-invalid="true" when the field has an error, and disabled. A ref is passed to the input, so a form library can register it.
+* **The consumer provides** value, onChange, placeholder (an example, never the label), aria-invalid="true" when the field has an error, and disabled. A ref is passed to the input, so a form library can register it. Input and Textarea have a mono variant (IBM Plex Mono, the mono type style) for codes such as a cron schedule or JSON settings; Select and Textarea take a ref the same way.
 
 * **Sizes:** 40px high; textarea at least 96px and resizable vertically. Text is body, placeholder ink-subtle.
 
