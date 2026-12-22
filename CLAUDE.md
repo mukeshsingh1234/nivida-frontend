@@ -101,7 +101,7 @@ Before saying a task is done: lint, typecheck and the relevant tests must pass.
 
 ## How to work in this repo
 
-- Work phase by phase as in `frontend-lld.md` Section 8. Current phase: **Phase 1 — Foundation**. Update this line when a phase is finished.
+- Work phase by phase as in `frontend-lld.md` Section 8. Current phase: **Phase 2 — Collection** (Phase 1 approved). Update this line when a phase is finished.
 - Build atoms and molecules from `docs/design-system.md` before pages that use them.
 - One task = one branch = one pull request, with tests in the same PR.
 - **Update the docs in the same PR as the code (see the rule at the top).**

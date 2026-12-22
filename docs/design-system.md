@@ -135,6 +135,8 @@ Component sizes that are not on the spacing scale:
 | size-scorebar-height | 6px | ScoreBar track height. |
 | size-header-height | 60px | Header height (section 8). |
 | size-header-border | 3px | Header bottom border in primary-500. |
+| size-content | 960px | Widest content column (dashboard). |
+| size-content-wide | 1200px | Widest content column of admin pages with tables. |
 
 Control heights use the spacing scale: 40px (space-10) for buttons, inputs and selects; 32px (space-8) for small buttons.
 
@@ -144,7 +146,7 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 * **Atoms** (Button, Input, Checkbox, Badge, Spinner) are common to the whole UI. Use them as they are; never restyle an atom inside a feature. A new need becomes a new variant here first.
 
-* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar) group a few atoms for one job. Large ones (TenderCard, Header; later FilterBar, OnboardingWizard steps, TenderDetail, DocumentsList, VersionTimeline, SourceForm) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
+* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar, StatusBadge, EmptyState, Toast) group a few atoms for one job. Large ones (TenderCard, Header, LoginForm, SourceForm, SourcesTable, RunsTable; later FilterBar, OnboardingWizard steps, TenderDetail, DocumentsList, VersionTimeline) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
 
 * **The page is the only organism.** It calls the hooks for data, passes data and callbacks to molecules, and places them in a layout. It adds no styling of its own beyond layout.
 
@@ -304,6 +306,40 @@ A molecule: how well a tender fits the business, from the recommendation score (
 
 * **Don't** colour it red or green: a low score is not an error. Sort by it; don't explain it here (the match reason line on the TenderCard does that).
 
+### StatusBadge
+
+A small molecule: a Badge whose tone, icon and word come from a status, so the same status always looks the same on every admin screen.
+
+* **The consumer provides** the kind (source or run) and the status value from the API. A missing last run shows the neutral "Never run".
+
+* **Source status:** active is success "Active" with a check; paused is neutral "Paused" with a pause icon.
+
+* **Run status:** ok is success "Succeeded" with a check; failed is danger "Failed" with an alert icon; blocked is danger "Blocked" with a shield icon; layout\_changed is warning "Layout changed" with a layout icon.
+
+* Always a word and an icon; never colour alone.
+
+### EmptyState
+
+A small molecule: what to show when a list has nothing in it, or could not be loaded.
+
+* **The consumer provides** a 20px icon, a title, one or two sentences that say why it is empty and what to do next, and optionally one action (a Button or Link).
+
+* **Look:** centred, space-10 above and below, icon primary-500 (danger for a load error), title h3 ink, text body ink-muted, the action under the text.
+
+* A load error uses the same layout: the backend error.message as the text and a secondary "Try again" button.
+
+### Toast
+
+A small molecule: a short message about an action that just finished, such as "Source added" or a failed pause with Retry.
+
+* **The consumer provides** the tone (success or danger), the message, an optional action (label and handler, for example "Retry") and onDismiss.
+
+* **Look:** surface, border, radius-lg, shadow-md, space-3 padding; a 16px check (success) or alert icon (danger) in the tone colour, the message in body-sm ink, then the action as a small ghost Button and a small ghost "Dismiss" button. Fixed at the bottom of the viewport, space-4 from the edges on mobile and bottom-right on desktop, at most max-w-sm wide.
+
+* Success toasts use role status and close after 5 seconds; danger toasts use role alert and stay until dismissed or acted on.
+
+* Errors show the backend error.message as it is.
+
 ## 5.3 Large molecules
 
 ### Header
@@ -335,6 +371,42 @@ A large molecule: the sign-in card of /login. The wordmark, the h1 "Sign in", th
 * **Errors:** field errors under the field (FormField); any other error, such as a rate limit, in an inline banner above the form (role alert, danger-bg, danger text with the alert icon, radius-lg), worded as the backend sent it.
 
 * **Look:** surface card with border, shadow-sm and radius-lg, at most max-w-sm wide, padding space-4 on mobile and space-5 on desktop, centred on the canvas.
+
+### SourcesTable
+
+A large molecule (admin): the portal sources on /admin/sources with their health.
+
+* **The consumer provides** the sources (as GET /admin/sources returns them), loading, the id of a source whose status is changing, and onToggleStatus(source).
+
+* **Columns:** Source (name as a Link to its runs page, base URL under it in body-sm ink-muted), Type ("Website" or "JSON API"), Schedule (the cron in mono, with "UTC" in caption), Status (StatusBadge source), Last run (StatusBadge run, with "41 found, 6 new" in body-sm and tabular figures), Last success and Next run (IST date and time, or "Never" / "Paused" in ink-muted), and an action: a small secondary "Pause" or "Resume" button that shows a Spinner while the request runs.
+
+* **Look:** a table on surface with border, radius-lg and shadow-sm; header row surface-muted with label ink-muted; cells body-sm with space-3 padding; rows divided by border. On narrow screens the table scrolls sideways inside its card.
+
+* **Loading:** five rows of Skeleton lines, with aria-busy on the table. Empty: an EmptyState (the page provides it).
+
+### SourceForm
+
+A large molecule (admin): the form that adds a portal source. The API can add a source and pause or resume it; it cannot change one yet.
+
+* **Fields (each in a FormField):** Name; Type (Select: Website, JSON API); Base URL (type url); Schedule (5-field cron in UTC, in mono, help "For example 0 */2 * * * runs every two hours (UTC)."); Settings (Textarea in mono).
+
+* **Settings change with the type:** the placeholder and help show the keys that type reads. Website: CSS selectors and paging, for example { "list_selector": "#activeTenders tr", "pages": 3 }. JSON API: the JSON paths of the field map. The text must be a JSON object before the form is sent ("Settings must be a JSON object, for example { \"pages\": 3 }."); an empty box sends {}.
+
+* **The consumer provides** the input bindings from the form library, the field errors (Zod, a backend 422, or SOURCE\_NAME\_TAKEN under Name), a form error, submitting, the current type, onSubmit and onCancel.
+
+* **Buttons:** primary "Add source" ("Adding source…" while it runs) and ghost "Cancel".
+
+* **Look:** a surface card with border, radius-lg and shadow-sm, title h2 "Add a source", fields space-4 apart; Name and Type side by side from md up.
+
+### RunsTable
+
+A large molecule (admin): the collection runs of one source, newest first, on /admin/sources/[id]/runs.
+
+* **The consumer provides** the runs (as GET /admin/sources/{id}/runs returns them), loading, hasMore, loadingMore and onLoadMore.
+
+* **Columns:** Started (IST date and time), Took (seconds, from started\_at to finished\_at, tabular figures), Status (StatusBadge run), Detail (the classifier result in words: OK, Rate limited, Needs JavaScript, Blocked, Captcha, Layout changed, Error; a dash when null), Found and New (tabular figures, right-aligned), Error (body-sm danger, wraps; a dash when null).
+
+* **Look and loading:** the same table look as SourcesTable. Under the table a secondary "Load more runs" button while there are more pages ("Loading…" while it runs).
 
 ### TenderCard
 
@@ -376,7 +448,7 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 
 # 8. Layout
 
-* Mobile first: works from 360px wide. Content column up to 960px on the dashboard; tables can widen to 1200px for admin pages.
+* Mobile first: works from 360px wide. Content column up to size-content (960px) on the dashboard; tables can widen to size-content-wide (1200px) for admin pages.
 
 * Page padding space-6 on mobile, space-8 on desktop.
 
