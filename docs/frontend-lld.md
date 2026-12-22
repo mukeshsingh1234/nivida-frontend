@@ -234,8 +234,8 @@ export function useGiveFeedback() {
 | /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
 | /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then a confirmation with a link to Settings | GET, POST /u/{token} |
-| /admin/sources | Admin | Source list with health status, add/edit source, pause | /admin/sources |
-| /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors | /admin/sources/{id}/runs |
+| /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
+| /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors (RunsTable), newest first, 20 at a time with Load more | GET /admin/sources/{id}/runs, GET /admin/sources (for the name) |
 | /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
 | /admin/metrics | Admin | Queue lag, failure rates, AI cost, feedback and relevant rates | /admin/metrics |
 
@@ -249,13 +249,16 @@ export function useGiveFeedback() {
 | BusinessDescriptionStep (molecule, a step of the onboarding page) | Textarea (50-1000 characters, Zod), example paragraphs, debounced preview of matching tenders. |
 | DocumentsList (molecule) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
 | VersionTimeline (molecule) | Each amendment with date and the AI change note, newest first. |
-| SourceForm (molecule, admin) | Type select (website / api\_json); fields change with the type; JSON config validated before save. |
+| SourceForm (molecule, admin) | Type select (website / api\_json); the settings example and help change with the type; settings must parse as a JSON object before save. Adds a source only (no edit endpoint yet). |
+| SourcesTable (molecule, admin) | sources, loading, pendingId, onToggleStatus. Name links to the runs page; StatusBadge for status and last run; Pause / Resume. |
+| RunsTable (molecule, admin) | runs, loading, hasMore, loadingMore, onLoadMore. Started, took, status, detail, found, new, error. |
+| StatusBadge, EmptyState, Toast (molecules) | Shared by the admin pages and later the user pages; see the design system. |
 
 **Design system.** All colours, type, spacing and components come from the [Nivida Design System](design-system.md) document, which lists every token, type style and component with a preview. The brand colour is blue \#2f80ad (primary-500) for the header, wordmark, focus ring, score bar and icons; buttons and link text use the slightly darker primary-600 (\#266f97) so normal-size white text stays readable (5.5:1), with lighter tints for selected rows and hover; green, amber and red are kept for status (success, warning, error), so status never depends on the brand colour. The tokens are exported to styles/tokens.css and tailwind.config.ts, so components use classes such as bg-primary instead of raw colour codes. Every atom and molecule in the design system has its states (default, hover, focus, disabled, error, loading) defined before it is built.
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['admin','sources'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
@@ -297,7 +300,7 @@ Frontend work follows the same phases as the backend so that every phase ends wi
 | Phase | Frontend work | Exit criteria (test complete) |
 | :---- | :---- | :---- |
 | 1\. Foundation | Repo, CI, Tailwind with design tokens, all atoms and core molecules from the design system, api-client, generated types, layout, login with OTP, middleware | Atom and molecule unit tests in all states; login integration test and first e2e (login) pass; CI green |
-| 2\. Collection | Admin: sources list, source form, runs page | Admin pages integration tests; e2e: admin adds a source |
+| 2\. Collection | Admin: sources list, source form, runs page (add, pause and resume; no edit until the backend has an edit endpoint) | Admin pages integration tests; e2e: admin adds a source (the e2e test makes its signed-in user an admin with SQL through docker compose, as the backend sets admins by hand for now) |
 | 3\. Processing \+ AI | Tender detail: AI fields, documents with lock state, version timeline | Component tests for all states (locked, amended); e2e opens a processed tender |
 | 4\. Matching | Onboarding wizard, dashboard with ranked TenderCards, filters, infinite scroll, saved | Wizard and dashboard integration tests; e2e onboarding \-\> recommendations |
 | 5\. Alerts \+ feedback | FeedbackButtons, ReasonChips, /f/\[token\] page, channel settings and verification, reset learning | Optimistic update and rollback tests; e2e email link feedback and dashboard feedback |
