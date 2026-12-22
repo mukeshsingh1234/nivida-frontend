@@ -93,7 +93,8 @@ npm run dev                # Next.js dev server (backend URL from NEXT_PUBLIC_AP
 npm run lint
 npm run typecheck
 npm test                   # Vitest unit + integration (API mocked with MSW)
-npm run test:e2e           # Playwright against the backend docker stack (OTP read from Mailpit at MAILPIT_URL)
+npm run test:e2e           # Playwright against the backend docker stack (OTP from Mailpit at MAILPIT_URL;
+                           # admin tests run SQL through docker compose in BACKEND_DIR)
 npm run gen:api            # regenerate lib/api-types.ts from the backend OpenAPI file
 ```
 

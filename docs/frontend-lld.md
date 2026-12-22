@@ -36,7 +36,8 @@ nivida-frontend/
 │   │   │   ├── tenders/[id]/page.tsx     # tender detail
 │   │   │   ├── saved/page.tsx            # saved tenders
 │   │   │   └── settings/                 # profile/, channels/, preferences/
-│   │   ├── (admin)/admin/                # sources/, sources/[id]/runs/, dlq/, metrics/
+│   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
+│   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/ (Phase 6)
 │   │   ├── layout.tsx   error.tsx   not-found.tsx
 │   ├── components/                       # UI only, built from the design system
 │   │   ├── atoms/                        # Button, Input, Textarea, Select, Checkbox, Badge, Icon,
@@ -53,6 +54,7 @@ nivida-frontend/
 │   │   └── feedback/   settings/   admin/
 │   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
+│   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
 │   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
@@ -63,7 +65,8 @@ nivida-frontend/
 │   ├── store/ui-store.ts                 # Zustand
 │   └── middleware.ts                     # redirects: no session -> /login, non-admin -> /dashboard
 ├── tests/
-│   ├── e2e/                              # Playwright specs (login.spec.ts reads the OTP from Mailpit)
+│   ├── e2e/                              # Playwright specs; helpers/auth.ts signs in with the OTP from
+│   │                                     # Mailpit and makes a user admin with SQL (BACKEND_DIR)
 │   ├── integration/                      # whole pages and route layouts with the API mocked by MSW
 │   └── mocks/                            # MSW handlers and fixtures for unit/integration tests
 ├── public/
