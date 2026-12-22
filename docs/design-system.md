@@ -146,7 +146,7 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 * **Atoms** (Button, Input, Checkbox, Badge, Spinner) are common to the whole UI. Use them as they are; never restyle an atom inside a feature. A new need becomes a new variant here first.
 
-* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar, StatusBadge, EmptyState, Toast) group a few atoms for one job. Large ones (TenderCard, Header, LoginForm, SourceForm, SourcesTable, RunsTable; later FilterBar, OnboardingWizard steps, TenderDetail, DocumentsList, VersionTimeline) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
+* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar, StatusBadge, EmptyState, Toast) group a few atoms for one job. Large ones (TenderCard, Header, LoginForm, SourceForm, SourcesTable, RunsTable, TenderDetail, DocumentsList, VersionTimeline; later FilterBar, OnboardingWizard steps) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
 
 * **The page is the only organism.** It calls the hooks for data, passes data and callbacks to molecules, and places them in a layout. It adds no styling of its own beyond layout.
 
@@ -423,6 +423,57 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 * **Mobile (under 600px):** ScoreBar moves under the title; FeedbackButtons fill the footer width.
 
 * **Don't** show the AI summary here (it belongs on the tender page) or add a coloured left border.
+
+### TenderDetail
+
+A large molecule: the whole tender on /tenders/[id], as GET /tenders/{id} returns it. Built from atoms and smaller molecules: Badge, DaysLeft, Link, DocumentsList, VersionTimeline.
+
+* **The consumer provides** the tender. Save and feedback buttons come later (Phases 4 and 5) as props; this molecule has no state of its own.
+
+* **Order, top to bottom:**
+  1. Title (h1) and a meta line (body-sm, ink-muted): department, state, NIT number in mono.
+  2. Badges: Amended (warning, when there are amendments), Documents locked (locked, when a document is password protected or login-only), and the status when it is not open: Cancelled (danger), Closed or Awarded (neutral).
+  3. Key facts in a grid of label (label, ink-muted) over value (body, ink, tabular figures): Value and EMD (Rs, lakh/crore), Tender fee (Rs, exact), Closes (IST date and time, with DaysLeft under it), Bid opening (IST date and time), Published (IST date), Completion period ("180 days"). A missing value shows "Not stated" in ink-muted. Two columns on mobile, three from md up.
+  4. "Summary": the AI summary in body.
+  5. "Worth knowing": the notable points, each a title (body, 600) with its detail (body-sm) and "Page 4" (caption, ink-muted). Left out when the list is empty.
+  6. "Eligibility": a bulleted list. Left out when empty.
+  7. "More details": the other facts as a two-column list of label and value, with the page in caption. Left out when empty.
+  8. "Documents": DocumentsList.
+  9. "Changes": VersionTimeline.
+  10. "Published on": the source portals, each a Link to the tender on that portal (opens in a new tab, external icon).
+
+* **Low-confidence fields** (those in low\_confidence\_fields): the value gets a neutral Badge "Verify" with a help icon, and one note above the key facts says "Fields marked Verify were read by AI with less certainty. Check them in the documents." The note shows only when at least one field is marked. The badge is a word, so colour never carries the meaning.
+
+* **Look:** sections are h2 with space-6 between them, inside the size-content (960px) column. Key facts sit in a surface card with border, radius-lg and shadow-sm.
+
+* **Don't** show the match score here (it belongs to the dashboard) or hide a section's heading when it has content.
+
+### DocumentsList
+
+A large molecule: the files of a tender and whether the user can open them.
+
+* **The consumer provides** the documents (name, url, protection) and the portal name.
+
+* **Each row:** a file icon, the name, and what the user can do, by protection:
+  * readable, password\_supplied: a Link "Download" to the file.
+  * protected: a lock icon, a locked Badge "Password protected" and a Link "Open on portal".
+  * login\_required: a lock icon, a locked Badge "Login needed" and a Link "Open on portal".
+  * failed: a lock icon, a neutral Badge "Couldn't open" and a Link "Open on portal".
+  The portal link opens in a new tab with an external icon; its label names the file for screen readers ("Open NIT.pdf on portal").
+
+* **File size** is not shown yet: the API does not send it. It is shown after the API adds size\_bytes (see frontend-lld.md, section 4).
+
+* **Look:** a list on surface with border and radius-lg, rows divided by border with space-3 padding; the name in body and the action on the right, under the name on mobile. Empty: "No documents were published with this tender." in body-sm ink-muted.
+
+### VersionTimeline
+
+A large molecule: what changed in a tender since it was first published.
+
+* **The consumer provides** the amendments (at, change).
+
+* **Each entry**, newest first: the IST date and time (body-sm, 600) and the AI change note (body). Entries sit on a vertical line in the border colour with a small warning-coloured dot for each change; the list is an ordered list with the newest first.
+
+* **Empty:** "No changes since it was published." in body-sm ink-muted.
 
 # 6. States and interaction
 
