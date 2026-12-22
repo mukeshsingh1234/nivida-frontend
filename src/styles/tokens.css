@@ -73,6 +73,10 @@
   --nv-text-mono-size: 13px;
   --nv-text-mono-line: 20px;
   --nv-text-mono-weight: 400;
+  /* The "Nivida" wordmark (design-system.md, section 9): 22px bold, primary-500 */
+  --nv-text-wordmark-size: 22px;
+  --nv-text-wordmark-line: 28px;
+  --nv-text-wordmark-weight: 700;
 
   /* Spacing (4px steps) */
   --nv-space-1: 4px;
@@ -95,6 +99,8 @@
   --nv-size-textarea-min: 96px;
   --nv-size-scorebar-width: 80px;
   --nv-size-scorebar-height: 6px;
+  --nv-size-header-height: 60px;
+  --nv-size-header-border: 3px;
 
   /* Elevation */
   --nv-shadow-sm: 0 1px 2px rgba(23, 35, 44, 0.08);

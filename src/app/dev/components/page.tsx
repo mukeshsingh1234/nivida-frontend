@@ -14,6 +14,7 @@ import { Spinner } from '@/components/atoms/Spinner';
 import { Textarea } from '@/components/atoms/Textarea';
 import { DaysLeft } from '@/components/molecules/DaysLeft';
 import { FormField } from '@/components/molecules/FormField';
+import { Header } from '@/components/molecules/Header';
 import { ScoreBar } from '@/components/molecules/ScoreBar';
 
 /**
@@ -182,6 +183,11 @@ export default function ComponentsPreviewPage() {
         <ScoreBar score={0.88} />
         <ScoreBar score={0.58} />
         <ScoreBar score={0.12} />
+      </Section>
+
+      <Section title="Header">
+        <Header currentPath="/dashboard" userName="Rakesh Sharma" />
+        <Header currentPath="/admin/sources" userName="owner@sharmabuilders.in" isAdmin />
       </Section>
     </main>
   );

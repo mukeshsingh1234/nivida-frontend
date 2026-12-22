@@ -91,6 +91,7 @@ Families: sans \= "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, \-appl
 | label | 13px / 16px | 600 | Form labels, button text, badge text. |
 | caption | 12px / 16px | 500 | Timestamps, helper text under inputs, chart axis labels. |
 | mono | 13px / 20px | 400 | Tender IDs, reference numbers and code; never for amounts (amounts use body with tabular figures). |
+| wordmark | 22px / 28px | 700 | The "Nivida" wordmark in the Header only (section 9). |
 
 # 4. Spacing, radius and elevation
 
@@ -132,6 +133,8 @@ Component sizes that are not on the spacing scale:
 | size-textarea-min | 96px | Minimum height of a textarea. |
 | size-scorebar-width | 80px | ScoreBar track width. |
 | size-scorebar-height | 6px | ScoreBar track height. |
+| size-header-height | 60px | Header height (section 8). |
+| size-header-border | 3px | Header bottom border in primary-500. |
 
 Control heights use the spacing scale: 40px (space-10) for buttons, inputs and selects; 32px (space-8) for small buttons.
 
@@ -309,11 +312,13 @@ A molecule: how well a tender fits the business, from the recommendation score (
 
 A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
 
-* **The consumer provides** the current route (sets aria-current="page") and the user's name for the initials.
+* **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) and whether the user is an admin.
 
-* **Look:** surface background with a 3px primary-500 bottom border; links ink-muted, the current one primary-600 on primary-50.
+* **Links:** Dashboard, Saved and Settings. A link stays current on the pages under it (Settings on /settings/channels).
 
-* Admin users see one more link, Admin. On mobile the links move into a menu button.
+* **Look:** size-header-height (60px) on a surface background with a size-header-border (3px) primary-500 bottom border; the wordmark uses the wordmark type style; links ink-muted (surface-muted on hover), the current one primary-600 on primary-50; the initials sit in a 32px primary-50 circle (radius-full) in primary-600, with "Signed in as <name>" for screen readers.
+
+* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
 
 * There is no logo yet: the wordmark is plain type.
 
