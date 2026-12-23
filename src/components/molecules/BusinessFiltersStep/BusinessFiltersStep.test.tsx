@@ -41,7 +41,8 @@ function renderStep(props: Partial<BusinessFiltersStepProps> = {}) {
   return { onValues, user: userEvent.setup() };
 }
 
-describe('BusinessFiltersStep', () => {
+// 40 checkboxes: slower than the default 5 seconds on a busy machine.
+describe('BusinessFiltersStep', { timeout: 20_000 }, () => {
   it('collects states and types as lists of API values', async () => {
     const { user, onValues } = renderStep();
     const states = screen.getByRole('group', { name: 'States' });

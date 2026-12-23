@@ -2,10 +2,12 @@ export { useAddChannel, useChannels, useVerifyChannel } from './hooks/useChannel
 export { useSaveBusinessProfile } from './hooks/useSaveBusinessProfile';
 export { onboardingKeys } from './keys';
 export {
+  AMOUNT_MESSAGE,
   BUSINESS_PROFILE_DEFAULTS,
   businessProfileSchema,
   channelSchema,
   parseAmount,
+  RANGE_MESSAGE,
 } from './schemas';
 export type {
   BusinessProfileOutput,

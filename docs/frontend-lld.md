@@ -56,6 +56,7 @@ nivida-frontend/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
 │   │           (tenders: useTender, key ['tender', id])
+│   │           (recommendations: useRecommendations; filters.ts reads and writes the URL filters)
 │   │           (onboarding: useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
@@ -236,7 +237,7 @@ export function useGiveFeedback() {
 | :---- | :---- | :---- | :---- |
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
-| /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
+| /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons (Phase 5); filters kept in the URL; infinite scroll (20 at a time) with a Load more button | GET /recommendations, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save (Phase 4), feedback (Phase 5). Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
 | /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
@@ -258,6 +259,7 @@ export function useGiveFeedback() {
 | Component | Props / behaviour |
 | :---- | :---- |
 | TenderCard (molecule) | tender, match (score, reason), feedback, onOpen, onFeedback. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
+| FilterBar (molecule) | values, errors, onApply, onClear. State, value range and closing time; the page keeps them in the URL. |
 | FeedbackButtons (molecule) | current signal, onChange(signal, reason). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes onChange from useGiveFeedback, which updates the card at once and rolls back with a toast if the request fails. |
 | ReasonChips (molecule) | Chips: wrong work type, wrong location, value mismatch, not eligible, duplicate; optional; for location and value it offers "Update my filters". |
 | BusinessDescriptionStep (molecule, a step of the onboarding page) | field, length, onUseExample. Textarea (50-1000 characters, Zod) and example paragraphs. The preview of matching tenders waits for a backend endpoint. |
@@ -289,7 +291,7 @@ export function useGiveFeedback() {
 
 * **Forms:** React Hook Form with Zod schemas that mirror backend rules; backend 422 errors are shown on the matching field.
 
-* **UI state:** Zustand for sidebar and dashboard filters (filters are also kept in the URL so links can be shared).
+* **UI state:** Zustand for the sidebar. Dashboard filters live only in the URL, so links can be shared and there is one copy of them.
 
 **Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback updates the cached card at once \-\> ReasonChips opens \-\> feedbackService posts {tender\_id, signal, reason} \-\> on success a toast says "Thanks \- you will see fewer tenders like this" and the recommendations query is refreshed; on failure the card goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the tap without login and offers the same reasons.
 

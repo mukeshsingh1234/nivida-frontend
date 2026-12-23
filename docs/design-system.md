@@ -448,6 +448,16 @@ A large molecule (admin): the collection runs of one source, newest first, on /a
 
 * **Look and loading:** the same table look as SourcesTable. Under the table a secondary "Load more runs" button while there are more pages ("Loading…" while it runs).
 
+### FilterBar
+
+A large molecule: the filters above the dashboard list.
+
+* **Fields (each in a FormField):** State (Select, "All my states" first), Minimum and Maximum value (Rs), Closing (Any time, in 3, 7, 14 or 30 days). Four columns from md up, one on mobile.
+
+* **The consumer provides** the filters in use as text, the errors, onApply(values) and onClear. Nothing changes until "Apply filters" (small, secondary); a ghost "Clear filters" shows only while a filter is set.
+
+* **Look:** a surface card with border, radius-lg, shadow-sm and space-4 padding.
+
 ### TenderCard
 
 ![Diagram](images/design-system-image11.png)
@@ -457,6 +467,8 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 * **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets onFeedback from useGiveFeedback and passes it down.
 
 * **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
+
+* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons and the Amended badge. FeedbackButtons come in Phase 5.
 
 * **Badges shown:** New (first 24 hours), Amended (with the latest change note on the tender page), Documents locked, Cancelled, work type. At most four; drop work type first.
 
