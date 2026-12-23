@@ -245,6 +245,7 @@ export function useGiveFeedback({ onSuccess, onError }) {
 
 | Route | Who | What it shows / does | API used |
 | :---- | :---- | :---- | :---- |
+| / | Public | Landing page: what Nivida does, an example match, three steps, links to /login. Static server component; middleware.ts sends a signed-in user to /dashboard | None |
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
@@ -306,7 +307,7 @@ export function useGiveFeedback({ onSuccess, onError }) {
 
 * **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
-* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
+* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins, and sends a signed-in user on / to /dashboard. It runs on /, /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
 * **Forms:** React Hook Form with Zod schemas that mirror backend rules; backend 422 errors are shown on the matching field.
 

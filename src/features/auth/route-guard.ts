@@ -42,7 +42,8 @@ function under(pathname: string, prefix: string): boolean {
 
 /**
  * Where middleware.ts sends a request, or undefined to let it through:
- * no valid session -> /login?next=<the page>, non-admin on /admin -> /dashboard.
+ * no valid session -> /login?next=<the page>, non-admin on /admin -> /dashboard,
+ * a signed-in user on the landing page -> /dashboard.
  */
 export function guardRedirect(
   pathname: string,
@@ -50,12 +51,15 @@ export function guardRedirect(
   token: string | undefined,
   nowMs: number,
 ): string | undefined {
+  const claims = readSessionClaims(token);
+  const signedIn = claims !== undefined && claims.exp * 1000 > nowMs;
+  if (pathname === '/') return signedIn ? '/dashboard' : undefined;
+
   const isAdminRoute = under(pathname, ADMIN_PREFIX);
   const isSignedInRoute = isAdminRoute || SIGNED_IN_PREFIXES.some((p) => under(pathname, p));
   if (!isSignedInRoute) return undefined;
 
-  const claims = readSessionClaims(token);
-  if (!claims || claims.exp * 1000 <= nowMs) {
+  if (!signedIn) {
     return `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
   }
   if (isAdminRoute && claims.role !== 'admin') return '/dashboard';

@@ -248,6 +248,8 @@ An atom: text that goes to another page (a.nv-link).
 
 * **Look:** primary-600 text, underlined; hover primary-700; focus-ring on keyboard focus.
 
+* **Variant button:** the look of a primary Button (40px high), for a link that is the main next step, such as "Start with your email" on the landing page. Use a Button for anything that does not go to another page.
+
 * **The consumer provides** the href and the text, which names where it goes ("Open on the portal", not "Click here"). Links to other sites open in a new tab and say so to screen readers.
 
 ### Skeleton
@@ -445,6 +447,12 @@ A large molecule: the alert channels in Settings.
 * **The consumer provides** the channels, onToggle, onEnterCode, onRemove and which channel's "Remove" question is open.
 
 * **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
+
+### ExampleMatch and HowItWorks
+
+Two molecules of the landing page. ExampleMatch is a figure captioned "Example": what a user writes, then the tender it finds with ScoreBar, "Why it fits", value and time left. The data is fixed and nothing in it can be tapped, so it never reads as a real tender. HowItWorks shows numbered steps (number in h2 primary-600, h3 title, body ink-muted), one column on mobile and three from md up.
+
+The landing page itself: wordmark and "Sign in" at the top without the header border, one display headline, one button Link, then the steps. No prices, customer names, numbers of users or reviews unless they are real.
 
 ### PublicCard and UnsubscribeCard
 
