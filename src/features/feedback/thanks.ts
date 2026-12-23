@@ -5,6 +5,6 @@ import type { FeedbackAnswer } from './types';
  * then, and on a phone the toast would cover them.
  */
 export function feedbackThanks({ relevant, reason }: FeedbackAnswer): string | undefined {
-  if (relevant) return 'Thanks, we will show you more tenders like this.';
+  if (relevant) return 'Thanks, you will see more tenders like this.';
   return reason ? 'Thanks, you will see fewer tenders like this.' : undefined;
 }

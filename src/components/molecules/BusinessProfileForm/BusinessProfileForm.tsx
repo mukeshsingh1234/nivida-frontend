@@ -29,7 +29,7 @@ export function BusinessProfileForm({
     <StepCard
       id="business-title"
       title="Your business"
-      intro="We use this to find tenders that fit you. New matches start about a minute after you save."
+      intro="Nivida uses this to find tenders that fit you. New matches start about a minute after you save."
       formError={formError}
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">

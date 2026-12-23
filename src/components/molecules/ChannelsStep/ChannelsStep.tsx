@@ -61,8 +61,8 @@ export function ChannelsStep({
   return (
     <StepCard
       id="channels-title"
-      title="Where should we send alerts?"
-      intro="Add WhatsApp or email. We send a 6-digit code to check it is yours."
+      title="Where should alerts go?"
+      intro="Add WhatsApp or email. A 6-digit code checks that it is yours."
       formError={formError}
     >
       {channels.length > 0 ? (
