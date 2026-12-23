@@ -1,3 +1,5 @@
+import type { Tender } from '@/features/tenders';
+
 /**
  * Error bodies exactly as in nivida-backend/docs/api-contracts.md.
  */
@@ -83,3 +85,38 @@ export const adminFixtures = {
     error: null,
   },
 } as const;
+
+/** The example of GET /tenders/{id} in api-contracts.md. */
+export const tenderFixtures = {
+  tender: {
+    id: 90412,
+    title: 'Construction of RCC road with side drains, Vikasnagar to Kalsi',
+    nit_number: 'PWD/VKN/2026-27/114',
+    department: 'PWD Uttarakhand',
+    state: 'UK',
+    value: 2450000,
+    emd: 49000,
+    published_at: '2026-12-17T05:00:00Z',
+    closing_at: '2027-01-06T11:00:00Z',
+    status: 'open',
+    tender_fee: 1000,
+    completion_period_days: 180,
+    bid_opening_at: '2027-01-07T06:00:00Z',
+    summary: 'RCC road with side drains on the Vikasnagar to Kalsi stretch.',
+    eligibility: ['Class C or above', '3 similar works in 5 years'],
+    notable_points: [
+      {
+        title: 'Site visit is mandatory',
+        detail: 'Bids without a site visit certificate from the AE are rejected.',
+        page: 4,
+      },
+    ],
+    other_facts: [{ label: 'Defect liability period', value: '3 years', page: 9 }],
+    low_confidence_fields: ['completion_period_days'],
+    documents: [
+      { name: 'NIT.pdf', url: 'https://uktenders.gov.in/nit.pdf', protection: 'readable' },
+    ],
+    sources: [{ portal: 'uktenders.gov.in', url: 'https://uktenders.gov.in/t/90412' }],
+    amendments: [{ at: '2026-12-28T09:00:00Z', change: 'closing date moved to 6 Jan' }],
+  } satisfies Tender,
+};

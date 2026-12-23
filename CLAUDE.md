@@ -94,7 +94,8 @@ npm run lint
 npm run typecheck
 npm test                   # Vitest unit + integration (API mocked with MSW)
 npm run test:e2e           # Playwright against the backend docker stack (OTP from Mailpit at MAILPIT_URL;
-                           # admin tests run SQL through docker compose in BACKEND_DIR)
+                           # admin tests run SQL through docker compose in BACKEND_DIR;
+                           # the tender test needs E2E_TENDER_ID, a processed tender)
 npm run gen:api            # regenerate lib/api-types.ts from the backend OpenAPI file
 ```
 
