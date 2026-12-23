@@ -42,7 +42,7 @@ nivida-frontend/
 │   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
 │   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/
 │   │   ├── SignedInHeader.tsx            # Header with session and Sign out, used by both layouts
-│   │   ├── layout.tsx   error.tsx   not-found.tsx
+│   │   ├── layout.tsx   error.tsx   not-found.tsx   icon.svg
 │   ├── components/                       # UI only, built from the design system
 │   │   ├── atoms/                        # Button, Input, Textarea, Select, Checkbox, Badge, Icon,
 │   │   │                                 # Spinner, Link, Skeleton (common to the whole UI)
@@ -249,6 +249,8 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | :---- | :---- | :---- | :---- |
 | / | Public | Landing page: what Nivida does, an example match, three steps, links to /login. Static server component; middleware.ts sends a signed-in user to /dashboard | None |
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
+| Any other address | Everyone | not-found.tsx: "Page not found" in a PublicCard with a link to /, answered with 404 | None |
+| A page that breaks | Everyone | error.tsx: "This page could not be shown" in a PublicCard with "Try again" and a link to /. The technical error is not shown. Failed requests are handled on the page itself | None |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |

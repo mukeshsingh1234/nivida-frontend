@@ -136,8 +136,18 @@ export default function SettingsPage() {
         formError={verifying ? verifyBackend.formError : addBackend.formError}
       >
         {channels.isPending ? (
-          <div role="status" aria-busy="true" aria-label="Loading your channels" className="h-10">
-            <Skeleton shape="block" />
+          // About as high as the form that replaces it, so the section below does not jump.
+          <div
+            role="status"
+            aria-busy="true"
+            aria-label="Loading your channels"
+            className="flex flex-col gap-3"
+          >
+            {[1, 2, 3, 4, 5, 6].map((row) => (
+              <div key={row} className={row > 4 ? 'h-10 md:hidden' : 'h-10'}>
+                <Skeleton shape="block" />
+              </div>
+            ))}
           </div>
         ) : !items ? (
           <div role="alert" className="flex flex-col items-start gap-2">
