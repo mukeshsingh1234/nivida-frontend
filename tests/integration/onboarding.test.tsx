@@ -80,7 +80,7 @@ async function toChannels(user: User) {
   await toFilters(user);
   await user.click(screen.getByRole('checkbox', { name: 'Uttarakhand' }));
   await user.click(screen.getByRole('button', { name: 'Save and continue' }));
-  await screen.findByRole('heading', { name: 'Where should we send alerts?' });
+  await screen.findByRole('heading', { name: 'Where should alerts go?' });
 }
 
 // Whole journeys over a form with 40 checkboxes: slower than the default 5 seconds on a busy CI.
@@ -96,7 +96,7 @@ describe('Onboarding page', { timeout: 20_000 }, () => {
     );
     expect(screen.getByText('Rs 5.00 crore')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save and continue' }));
-    await screen.findByRole('heading', { name: 'Where should we send alerts?' });
+    await screen.findByRole('heading', { name: 'Where should alerts go?' });
     expect(saved).toEqual([
       {
         description: DESCRIPTION_EXAMPLES[0]!.text,

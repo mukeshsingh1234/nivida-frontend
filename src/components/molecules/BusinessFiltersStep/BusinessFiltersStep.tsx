@@ -26,7 +26,7 @@ export function BusinessFiltersStep({
     <StepCard
       id="business-filters-title"
       title="Which tenders do you want?"
-      intro="We only show tenders that pass these filters. You can change them later."
+      intro="You only see tenders that pass these filters. You can change them later."
       formError={formError}
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">

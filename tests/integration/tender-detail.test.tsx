@@ -136,9 +136,7 @@ describe('Tender page', () => {
     ).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(
-      await screen.findByText('Thanks, we will show you more tenders like this.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Thanks, you will see more tenders like this.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Relevant', pressed: true })).toBeInTheDocument();
     expect(sent).toEqual(Array(2).fill({ tender_id: 90412, relevant: true }));
   });

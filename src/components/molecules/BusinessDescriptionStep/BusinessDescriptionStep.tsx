@@ -24,8 +24,8 @@ export function BusinessDescriptionStep({
   return (
     <StepCard
       id="business-description-title"
-      title="Tell us about your business"
-      intro="Say what work you do, where, and up to what value. We use it to find tenders that fit you."
+      title="Describe your business"
+      intro="Say what work you do, where, and up to what value. Nivida uses it to find tenders that fit you."
       formError={formError}
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">

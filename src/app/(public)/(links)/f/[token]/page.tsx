@@ -45,7 +45,7 @@ export default function FeedbackLinkPage() {
   return (
     <PublicCard title="Save your answer?">
       <p className="text-body text-ink-muted">
-        We use the answer you tapped in the alert to choose your next tenders.
+        The answer you tapped in the alert helps Nivida choose your next tenders.
       </p>
       <FormError>
         {error

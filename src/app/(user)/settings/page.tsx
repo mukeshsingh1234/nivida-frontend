@@ -132,7 +132,7 @@ export default function SettingsPage() {
       <StepCard
         id="alerts-title"
         title="Alerts"
-        intro="Where we send new tenders that fit you."
+        intro="Where new tenders that fit you are sent."
         formError={verifying ? verifyBackend.formError : addBackend.formError}
       >
         {channels.isPending ? (
@@ -214,7 +214,7 @@ export default function SettingsPage() {
       <StepCard
         id="learning-title"
         title="Learned preferences"
-        intro="Your Relevant and Not relevant answers change which tenders we show you."
+        intro="Your Relevant and Not relevant answers change which tenders you see."
       >
         <ConfirmAction
           label="Reset learned preferences"

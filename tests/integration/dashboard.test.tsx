@@ -267,9 +267,7 @@ describe('Dashboard page', () => {
     const user = renderPage();
     const first = await card('Tender 1');
     await user.click(first.getByRole('button', { name: 'Relevant' }));
-    expect(
-      await screen.findByText('Thanks, we will show you more tenders like this.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Thanks, you will see more tenders like this.')).toBeVisible();
     failing = true;
     await user.click(first.getByRole('button', { name: 'Not relevant' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(errors.tenderNotFound.error.message);
@@ -294,9 +292,7 @@ describe('Dashboard page', () => {
     await user.click(first.getByRole('button', { name: 'Not relevant' }));
     await user.click(first.getByRole('button', { name: 'Relevant' }));
     await waitFor(() => expect(sent).toHaveLength(3));
-    expect(
-      await screen.findByText('Thanks, we will show you more tenders like this.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Thanks, you will see more tenders like this.')).toBeVisible();
     expect(first.getByRole('button', { name: 'Relevant', pressed: true })).toBeInTheDocument();
   });
 });
