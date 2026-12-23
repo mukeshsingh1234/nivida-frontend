@@ -237,7 +237,7 @@ export function useGiveFeedback() {
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
-| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
+| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save (Phase 4), feedback (Phase 5). Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
 | /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
@@ -246,6 +246,12 @@ export function useGiveFeedback() {
 | /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors (RunsTable), newest first, 20 at a time with Load more | GET /admin/sources/{id}/runs, GET /admin/sources (for the name) |
 | /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
 | /admin/metrics | Admin | Queue lag, failure rates, AI cost, feedback and relevant rates | /admin/metrics |
+
+**Changes asked of the backend API** (nivida-backend/docs/api-contracts.md). Until they are made, the web app works without them:
+
+* **GET /tenders/{id}, documents:** add size\_bytes, so DocumentsList can show the file size. The database already stores it.
+* **GET /tenders/{id}, protection:** list the values. The web app expects the values of the protection\_status enum in the database: readable, protected, password\_supplied, login\_required, failed (the contract example shows "none").
+* **Tender fields that may be missing:** say which fields can be null (for example value, emd, tender\_fee, bid\_opening\_at, completion\_period\_days). The web app shows "Not stated" for a null value.
 
 ## 5. Design System and Main Components
 
@@ -258,8 +264,9 @@ export function useGiveFeedback() {
 | BusinessFiltersStep (molecule, a step of the onboarding page) | field bindings, amounts. States and types as checkbox groups, optional value range. |
 | ChannelsStep (molecule, a step of the onboarding page) | channels, verifying, type. Adds a channel, then asks for the code sent to it; can be skipped. |
 | StepProgress (molecule) | steps, current. Shows which onboarding step the user is on. |
-| DocumentsList (molecule) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
-| VersionTimeline (molecule) | Each amendment with date and the AI change note, newest first. |
+| TenderDetail (molecule) | tender. Title, badges, key facts, summary, Worth knowing, eligibility, More details, DocumentsList, VersionTimeline, source portals; low-confidence fields get a "Verify" badge. Save and feedback props come in Phases 4 and 5. |
+| DocumentsList (molecule) | documents, portal name. readable and password\_supplied files get a Download link; protected, login\_required and failed files show a lock icon, a badge and the portal link instead. File size waits for size\_bytes in the API (see below). |
+| VersionTimeline (molecule) | amendments. Each amendment with its IST date and the AI change note, newest first; an empty list says so. |
 | SourceForm (molecule, admin) | Type select (website / api\_json); the settings example and help change with the type; settings must parse as a JSON object before save. Adds a source only (no edit endpoint yet). |
 | SourcesTable (molecule, admin) | sources, loading, pendingId, onToggleStatus. Name links to the runs page; StatusBadge for status and last run; Pause / Resume. |
 | RunsTable (molecule, admin) | runs, loading, hasMore, loadingMore, onLoadMore. Started, took, status, detail, found, new, error. |
@@ -319,7 +326,7 @@ Frontend work follows the same phases as the backend so that every phase ends wi
 | :---- | :---- | :---- |
 | 1\. Foundation | Repo, CI, Tailwind with design tokens, all atoms and core molecules from the design system, api-client, generated types, layout, login with OTP, middleware | Atom and molecule unit tests in all states; login integration test and first e2e (login) pass; CI green |
 | 2\. Collection | Admin: sources list, source form, runs page (add, pause and resume; no edit until the backend has an edit endpoint) | Admin pages integration tests; e2e: admin adds a source (the e2e test makes its signed-in user an admin with SQL through docker compose, as the backend sets admins by hand for now) |
-| 3\. Processing \+ AI | Tender detail: AI fields, documents with lock state, version timeline | Component tests for all states (locked, amended); e2e opens a processed tender |
+| 3\. Processing \+ AI | Tender detail: AI fields, documents with lock state, version timeline | Component tests for all states (locked, amended); e2e opens a processed tender. Until the backend processor and GET /tenders/{id} exist, the page is built and tested against the API contract with MSW, and the e2e spec is written but skipped; this exit criterion stays open until it runs |
 | 4\. Matching | Onboarding wizard, dashboard with ranked TenderCards, filters, infinite scroll, saved | Wizard and dashboard integration tests; e2e onboarding \-\> recommendations |
 | 5\. Alerts \+ feedback | FeedbackButtons, ReasonChips, /f/\[token\] page, channel settings and verification, reset learning | Optimistic update and rollback tests; e2e email link feedback and dashboard feedback |
 | 6\. Hardening | Admin DLQ and metrics pages, empty/error states, accessibility fixes, performance, production build | All e2e and axe checks green; Lighthouse 90+; go-live review |
