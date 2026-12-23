@@ -54,3 +54,31 @@ export interface RunsPage {
   items: Run[];
   next_cursor: string | null;
 }
+
+/** GET /admin/dlq item: a job that failed every try. */
+export interface FailedJob {
+  id: number;
+  topic: string;
+  attempts: number;
+  last_error: string | null;
+  failed_at: string;
+}
+
+/** POST /admin/dlq/{id}/replay */
+export interface ReplayResult {
+  id: number;
+  status: 'pending';
+}
+
+/** GET /admin/metrics */
+export interface AdminMetrics {
+  users: number;
+  alerts_sent_24h: number;
+  /** 0 to 1. */
+  alert_failure_rate_24h: number;
+  queue_pending: number;
+  dead_jobs: number;
+  /** Names of sources. */
+  sources_failing: string[];
+  ai_cost_today_rupees: number;
+}
