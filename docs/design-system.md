@@ -372,6 +372,46 @@ A large molecule: the sign-in card of /login. The wordmark, the h1 "Sign in", th
 
 * **Look:** surface card with border, shadow-sm and radius-lg, at most max-w-sm wide, padding space-4 on mobile and space-5 on desktop, centred on the canvas.
 
+### StepProgress
+
+A small molecule: where the user is in a short wizard, above the step on /onboarding.
+
+* **The consumer provides** the step names in order and the index of the current one.
+
+* **Look:** "Step 2 of 3" in body-sm ink-muted, then the names in a numbered row in label; the current one primary-600 with aria-current="step", a finished one with a check in place of its number and "(done)" for screen readers. The names are not links: the steps have their own Back button.
+
+### BusinessDescriptionStep
+
+A large molecule: step 1 of /onboarding, the business in the user's own words.
+
+* **Fields:** "Your business", a Textarea of 6 rows. The help shows the limits and the count: "50 to 1000 characters. You have written 12."
+
+* **Examples:** three small secondary buttons (Civil contractor, IT supplier, Manpower services). A tap fills the box and the user edits it.
+
+* **The consumer provides** the input binding, the length, the errors, onUseExample and onSubmit. Primary button "Continue"; nothing is sent to the backend until step 2.
+
+### BusinessFiltersStep
+
+A large molecule: step 2 of /onboarding, the hard filters for matching.
+
+* **Fields:** States (a Checkbox for each of the 36 states and union territories; one column on mobile, three from md up), Minimum and Maximum tender value (Rs, optional; the help repeats a typed amount as "Rs 10 lakh"), Types (Tenders, Grants, Auctions, Requests for proposal).
+
+* **The consumer provides** the input bindings (one binding for all the boxes of a group), the errors, the two amounts as numbers, submitting, onSubmit and onBack. Primary "Save and continue" ("Saving…"), ghost "Back".
+
+### ChannelsStep
+
+A large molecule: step 3 of /onboarding, where alerts are sent.
+
+* **Channel list:** type, address and a Badge, Verified (success) or Not verified (warning) with a small secondary "Enter code" that opens the code form again. Left out when empty.
+
+* **Add form:** "Send alerts on" (WhatsApp or Email) and the address, whose label, keyboard and help follow the type; button "Send code".
+
+* **Code form**, in place of the add form after a code was sent: "6-digit code" with help that names the address; primary "Verify", ghost "Cancel".
+
+* **Leaving:** with no verified channel, a ghost "Skip for now" and a line that says no alerts are sent without one; with one, a primary "Go to dashboard" ("Send code" is then secondary, so there is one primary button).
+
+* **Look of all three steps:** a surface card with border, radius-lg, shadow-sm, an h2, one sentence in ink-muted, and any other error in the danger banner of LoginForm.
+
 ### SourcesTable
 
 A large molecule (admin): the portal sources on /admin/sources with their health.

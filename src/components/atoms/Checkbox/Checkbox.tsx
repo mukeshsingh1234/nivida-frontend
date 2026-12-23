@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -11,6 +11,8 @@ export interface CheckboxProps extends Omit<
 > {
   /** The visible label; the whole label is clickable. */
   label: ReactNode;
+  /** Passed to the <input>, for example by React Hook Form's register(). */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Native checkbox with its label, for multi-select filters and settings. */

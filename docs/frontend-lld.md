@@ -56,13 +56,15 @@ nivida-frontend/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
 │   │           (tenders: useTender, key ['tender', id])
+│   │           (onboarding: useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
 │   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
 │   │   ├── api-types.ts                  # generated from OpenAPI - never edited by hand
 │   │   ├── query-client.ts               # TanStack Query defaults
 │   │   ├── form-errors.ts                # splits an ApiError into field errors and a form error
-│   │   └── format.ts                     # INR (lakh / crore), IST dates, days left
+│   │   ├── format.ts                     # INR (lakh / crore), IST dates, days left
+│   │   └── states.ts                     # states and union territories with their API codes
 │   ├── store/ui-store.ts                 # Zustand
 │   └── middleware.ts                     # redirects: no session -> /login, non-admin -> /dashboard
 ├── tests/
@@ -233,7 +235,7 @@ export function useGiveFeedback() {
 | Route | Who | What it shows / does | API used |
 | :---- | :---- | :---- | :---- |
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
-| /onboarding | New user | Step 1 business paragraph (with examples and a live preview of 5 matching tenders), step 2 filters (states, value range, types), step 3 channels with verification | PUT /me/business_profile, POST /me/channels |
+| /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters; infinite scroll (20 at a time) | GET /recommendations, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked, eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save, feedback | GET /tenders/{id}, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date | GET /recommendations?saved=true |
@@ -252,7 +254,10 @@ export function useGiveFeedback() {
 | TenderCard (molecule) | tender, match (score, reason), feedback, onOpen, onFeedback. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
 | FeedbackButtons (molecule) | current signal, onChange(signal, reason). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes onChange from useGiveFeedback, which updates the card at once and rolls back with a toast if the request fails. |
 | ReasonChips (molecule) | Chips: wrong work type, wrong location, value mismatch, not eligible, duplicate; optional; for location and value it offers "Update my filters". |
-| BusinessDescriptionStep (molecule, a step of the onboarding page) | Textarea (50-1000 characters, Zod), example paragraphs, debounced preview of matching tenders. |
+| BusinessDescriptionStep (molecule, a step of the onboarding page) | field, length, onUseExample. Textarea (50-1000 characters, Zod) and example paragraphs. The preview of matching tenders waits for a backend endpoint. |
+| BusinessFiltersStep (molecule, a step of the onboarding page) | field bindings, amounts. States and types as checkbox groups, optional value range. |
+| ChannelsStep (molecule, a step of the onboarding page) | channels, verifying, type. Adds a channel, then asks for the code sent to it; can be skipped. |
+| StepProgress (molecule) | steps, current. Shows which onboarding step the user is on. |
 | DocumentsList (molecule) | Files with size; protected or login-only files show a lock icon and the portal link instead of download. |
 | VersionTimeline (molecule) | Each amendment with date and the AI change note, newest first. |
 | SourceForm (molecule, admin) | Type select (website / api\_json); the settings example and help change with the type; settings must parse as a JSON object before save. Adds a source only (no edit endpoint yet). |
@@ -262,9 +267,16 @@ export function useGiveFeedback() {
 
 **Design system.** All colours, type, spacing and components come from the [Nivida Design System](design-system.md) document, which lists every token, type style and component with a preview. The brand colour is blue \#2f80ad (primary-500) for the header, wordmark, focus ring, score bar and icons; buttons and link text use the slightly darker primary-600 (\#266f97) so normal-size white text stays readable (5.5:1), with lighter tints for selected rows and hover; green, amber and red are kept for status (success, warning, error), so status never depends on the brand colour. The tokens are exported to styles/tokens.css and tailwind.config.ts, so components use classes such as bg-primary instead of raw colour codes. Every atom and molecule in the design system has its states (default, hover, focus, disabled, error, loading) defined before it is built.
 
+**Onboarding: open points for the backend API** (nivida-backend/docs/api-contracts.md). The web app works without them:
+
+* **Preview of matching tenders:** no endpoint returns matches for a paragraph that is not saved yet. Step 1 has no preview until there is one.
+* **State codes:** the contract only shows UK and UP. The web app sends the codes in lib/states.ts (for example CG, OD, TG, DH); the backend should confirm the full list.
+* **New code for a channel:** no endpoint sends the code again. A user who lost it cannot verify that channel; the web app only lets them enter the code they have.
+* **types:** say whether an empty list is allowed, and what it means.
+
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 

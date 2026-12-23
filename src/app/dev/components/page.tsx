@@ -17,6 +17,7 @@ import { Header } from '@/components/molecules/Header';
 import { ScoreBar } from '@/components/molecules/ScoreBar';
 
 import { AdminPreview } from './AdminPreview';
+import { OnboardingPreview } from './OnboardingPreview';
 import { Row, Section } from './Section';
 import { TenderPreview } from './TenderPreview';
 
@@ -182,6 +183,7 @@ export default function ComponentsPreviewPage() {
 
       <AdminPreview />
       <TenderPreview />
+      <OnboardingPreview />
     </main>
   );
 }
