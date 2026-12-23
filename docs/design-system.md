@@ -360,15 +360,15 @@ A small molecule: a short message about an action that just finished, such as "S
 
 ![Diagram](images/design-system-image10.png)
 
-A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
+A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, the user's initials and a ghost "Sign out".
 
-* **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) and whether the user is an admin.
+* **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) whether the user is an admin, onSignOut and signingOut ("Signing out…").
 
-* **Links:** Dashboard, Saved and Settings. A link stays current on the pages under it (Settings on /settings/channels).
+* **Links:** Dashboard and Settings. Saved comes back between them once /saved is built. A link stays current on the pages under it (Settings on /settings/channels).
 
 * **Look:** size-header-height (60px) on a surface background with a size-header-border (3px) primary-500 bottom border; the wordmark uses the wordmark type style; links ink-muted (surface-muted on hover), the current one primary-600 on primary-50; the initials sit in a 32px primary-50 circle (radius-full) in primary-600, with "Signed in as <name>" for screen readers.
 
-* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
+* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links and Sign out move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
 
 * There is no logo yet: the wordmark is plain type.
 
