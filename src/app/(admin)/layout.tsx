@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { AdminNav } from '@/components/molecules/AdminNav';
 import { Header } from '@/components/molecules/Header';
 import { useSession } from '@/features/auth';
 
@@ -22,7 +23,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         userName={me ? (me.name ?? me.email) : undefined}
         isAdmin={me?.role === 'admin'}
       />
-      <main className="mx-auto w-full max-w-content-wide flex-1 p-6 md:p-8">{children}</main>
+      <main className="mx-auto flex w-full max-w-content-wide flex-1 flex-col gap-6 p-6 md:p-8">
+        <AdminNav currentPath={pathname} />
+        {children}
+      </main>
     </div>
   );
 }

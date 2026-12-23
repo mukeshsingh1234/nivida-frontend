@@ -446,6 +446,18 @@ A large molecule: the alert channels in Settings.
 
 * **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
 
+### AdminNav
+
+A small molecule above every admin page: Sources, Failed jobs, Metrics. Same link look as the Header; the current link has aria-current="page" and stays current on the pages under it.
+
+### FailedJobsTable
+
+A large molecule on /admin/dlq, with the table look of SourcesTable. Columns: Failed (IST), Job (topic in mono, number under it), Tries, Error (danger, "Not recorded" when missing) and a small outline "Replay". The consumer provides jobs, loading, replayingIds and onReplay.
+
+### MetricTiles
+
+A large molecule on /admin/metrics: single numbers side by side, one column on mobile, three from md up. Each tile is a surface card with the label (label, ink-muted), the value (h1, tabular figures) and a note (body-sm). A tile that needs a look shows its value in danger with a warning icon, never by colour alone. No charts: the full numbers live in Grafana.
+
 ### PublicCard and UnsubscribeCard
 
 PublicCard is the card of a page that opens from an alert email without login: the wordmark, an h1 and the content, with the look and width of LoginForm.

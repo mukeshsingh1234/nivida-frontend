@@ -1,6 +1,15 @@
 import { api } from '@/lib/api-client';
 
-import type { CreateSourceInput, RunsPage, Source, SourceList, SourceStatus } from '../types';
+import type {
+  AdminMetrics,
+  CreateSourceInput,
+  FailedJob,
+  ReplayResult,
+  RunsPage,
+  Source,
+  SourceList,
+  SourceStatus,
+} from '../types';
 
 export const RUNS_PAGE_SIZE = 20;
 
@@ -19,4 +28,10 @@ export const adminService = {
     if (cursor) query.set('cursor', cursor);
     return api<RunsPage>(`/admin/sources/${sourceId}/runs?${query}`, { signal });
   },
+
+  listFailedJobs: (signal?: AbortSignal) => api<{ items: FailedJob[] }>('/admin/dlq', { signal }),
+
+  replayJob: (id: number) => api<ReplayResult>(`/admin/dlq/${id}/replay`, { method: 'POST' }),
+
+  metrics: (signal?: AbortSignal) => api<AdminMetrics>('/admin/metrics', { signal }),
 };
