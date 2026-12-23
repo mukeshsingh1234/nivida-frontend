@@ -40,7 +40,7 @@ Do not invent pages, API fields or design values that are not in the docs. If on
 - TanStack Query for all server data
 - React Hook Form + Zod for forms
 - Zustand only for UI state (sidebar, filters); not installed yet, because no page has needed it
-- lucide-react for icons (Lucide outline set, `docs/design-system.md`); components pass the icon to the `Icon` atom, which sets size and label
+- lucide-react for icons (Lucide outline set, `docs/design-system.md`); components pass the icon to an atom (`Icon`, or the `icon` prop of `Button`), which sets size and label
 - API types generated from the backend OpenAPI file with openapi-typescript
 - Vitest, React Testing Library, MSW, Playwright, @axe-core/playwright; ESLint, Prettier; GitHub Actions
 
