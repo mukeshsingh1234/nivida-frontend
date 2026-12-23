@@ -29,9 +29,10 @@ export interface HeaderProps {
   signingOut?: boolean;
 }
 
-/** Pages of the signed-in app (frontend-lld.md, section 4). Saved joins them once it is built. */
+/** Pages of the signed-in app (frontend-lld.md, section 4). */
 const USER_LINKS: HeaderLink[] = [
   { href: '/dashboard', label: 'Dashboard', section: '/dashboard' },
+  { href: '/saved', label: 'Saved', section: '/saved' },
   { href: '/settings', label: 'Settings', section: '/settings' },
 ];
 

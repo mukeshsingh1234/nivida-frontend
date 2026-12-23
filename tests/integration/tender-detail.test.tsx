@@ -140,4 +140,35 @@ describe('Tender page', () => {
     expect(screen.getByRole('button', { name: 'Relevant', pressed: true })).toBeInTheDocument();
     expect(sent).toEqual(Array(2).fill({ tender_id: 90412, relevant: true }));
   });
+
+  it('shows the earlier answer, and saves the tender', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.get(apiUrl('/tenders/90412'), () =>
+        HttpResponse.json({
+          ...tenderFixtures.tender,
+          feedback: { relevant: false, reason: 'too_big' },
+        }),
+      ),
+      http.all(apiUrl('/tenders/90412/save'), ({ request }) => {
+        calls.push(request.method);
+        return calls.length === 1
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.json(errors.tenderNotFound, { status: 404 });
+      }),
+    );
+    const user = renderPage();
+    expect(
+      await screen.findByRole('button', { name: 'Not relevant', pressed: true }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Value too high', pressed: true }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Save tender/ }));
+    // The second request fails: the tender stays saved.
+    await user.click(await screen.findByRole('button', { name: /^Remove from saved/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(errors.tenderNotFound.error.message);
+    expect(await screen.findByRole('button', { name: /^Remove from saved/ })).toBeInTheDocument();
+    expect(calls).toEqual(['PUT', 'DELETE']);
+  });
 });

@@ -50,7 +50,7 @@ export default function SettingsPage() {
 
   const channelForm = useForm<ChannelValues, unknown, ChannelOutput>({
     resolver: zodResolver(channelSchema),
-    defaultValues: { type: 'whatsapp', address: '' },
+    defaultValues: { type: 'email', address: '' },
   });
   const codeForm = useForm<CodeStepValues>({
     resolver: zodResolver(codeStepSchema),

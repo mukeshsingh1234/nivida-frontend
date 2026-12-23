@@ -4,4 +4,6 @@ export const feedbackKeys = {
   answers: ['feedback'] as const,
   /** The lists an answer changes. Features do not import each other, so the key is repeated here. */
   affected: ['recommendations'] as const,
+  /** One tender page, or all of them. */
+  tender: (id?: number) => (id === undefined ? ['tender'] : ['tender', id]),
 };

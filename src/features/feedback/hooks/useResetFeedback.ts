@@ -10,6 +10,7 @@ export function useResetFeedback() {
     mutationFn: feedbackService.reset,
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: feedbackKeys.answers });
+      queryClient.removeQueries({ queryKey: feedbackKeys.tender() });
       return queryClient.invalidateQueries({ queryKey: feedbackKeys.affected });
     },
   });

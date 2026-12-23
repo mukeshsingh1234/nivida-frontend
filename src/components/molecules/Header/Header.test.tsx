@@ -90,7 +90,7 @@ describe('Header', () => {
     const closeButton = screen.getByRole('button', { name: 'Close menu' });
     expect(closeButton).toHaveAttribute('aria-expanded', 'true');
     const menu = document.getElementById(closeButton.getAttribute('aria-controls')!)!;
-    expect(within(menu).getAllByRole('link')).toHaveLength(2);
+    expect(within(menu).getAllByRole('link')).toHaveLength(3);
 
     await user.click(closeButton);
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
@@ -124,6 +124,8 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'Nivida' })).toHaveFocus();
     await user.tab();
     expect(within(desktopNav()).getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+    await user.tab();
+    expect(within(desktopNav()).getByRole('link', { name: 'Saved' })).toHaveFocus();
     await user.tab();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Sign out' })).toHaveFocus();
@@ -161,8 +163,17 @@ describe('initialsOf', () => {
 });
 
 describe('headerLinks', () => {
-  it('lists Dashboard and Settings, plus Admin for admins', () => {
-    expect(headerLinks(false).map((link) => link.label)).toEqual(['Dashboard', 'Settings']);
-    expect(headerLinks(true).map((link) => link.label)).toEqual(['Dashboard', 'Settings', 'Admin']);
+  it('lists Dashboard, Saved and Settings, plus Admin for admins', () => {
+    expect(headerLinks(false).map((link) => link.label)).toEqual([
+      'Dashboard',
+      'Saved',
+      'Settings',
+    ]);
+    expect(headerLinks(true).map((link) => link.label)).toEqual([
+      'Dashboard',
+      'Saved',
+      'Settings',
+      'Admin',
+    ]);
   });
 });

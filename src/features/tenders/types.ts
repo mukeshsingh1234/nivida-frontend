@@ -35,4 +35,10 @@ export interface Tender {
   documents: { name: string; url: string; protection: DocumentProtection }[];
   sources: { portal: string; url: string }[];
   amendments: { at: string; change: string }[];
+  saved: boolean;
+  /** The user's latest answer, or null. */
+  feedback: {
+    relevant: boolean;
+    reason: 'wrong_area' | 'wrong_work' | 'too_big' | 'too_small' | 'other' | null;
+  } | null;
 }

@@ -194,7 +194,7 @@ function DashboardScreen() {
                 <TenderCard
                   tender={tender}
                   onSave={(saved) => onSave({ tenderId: tender.tender_id, saved })}
-                  feedback={answerFor(tender.tender_id)}
+                  feedback={answerFor(tender.tender_id, tender.feedback)}
                   onFeedback={(answer) => onFeedback({ tender_id: tender.tender_id, ...answer })}
                 />
               </li>

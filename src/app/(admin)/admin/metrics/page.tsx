@@ -54,7 +54,10 @@ const toTiles = (metrics: AdminMetrics): MetricTile[] => [
   },
   {
     label: 'AI cost today',
-    value: formatINR(metrics.ai_cost_today_rupees, { exact: true }),
+    value:
+      metrics.ai_cost_today_rupees === null
+        ? 'Not measured'
+        : formatINR(metrics.ai_cost_today_rupees, { exact: true }),
   },
   { label: 'Users', value: count.format(metrics.users) },
 ];
