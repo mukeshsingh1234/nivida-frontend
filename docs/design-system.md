@@ -70,7 +70,7 @@ The same tokens are exported to styles/tokens.css and tailwind.config.ts in the 
 
 # 3. Typography
 
-* One family: IBM Plex Sans (Google Fonts), with IBM Plex Sans Devanagari for Hindi names and places; IBM Plex Mono for IDs.
+* One family: IBM Plex Sans (Google Fonts), with IBM Plex Sans Devanagari for Hindi names and places; IBM Plex Mono for IDs. The font files are in the repo (src/app/fonts, SIL Open Font License), so a build does not need Google. They hold the latin and devanagari characters only.
 
 * Styles: display (landing hero only), h1 page title, h2 section, h3 card and dialog titles, body default, body-sm meta lines and table cells, label labels, buttons and badges, caption helper text and timestamps, mono IDs.
 
