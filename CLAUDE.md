@@ -39,7 +39,8 @@ Do not invent pages, API fields or design values that are not in the docs. If on
 - Tailwind CSS driven by the design tokens in `src/styles/tokens.css`
 - TanStack Query for all server data
 - React Hook Form + Zod for forms
-- Zustand only for UI state (sidebar, filters)
+- Zustand only for UI state (sidebar, filters); not installed yet, because no page has needed it
+- lucide-react for icons (Lucide outline set, `docs/design-system.md`); components pass the icon to the `Icon` atom, which sets size and label
 - API types generated from the backend OpenAPI file with openapi-typescript
 - Vitest, React Testing Library, MSW, Playwright, @axe-core/playwright; ESLint, Prettier; GitHub Actions
 
@@ -103,7 +104,7 @@ Before saying a task is done: lint, typecheck and the relevant tests must pass.
 
 ## How to work in this repo
 
-- Work phase by phase as in `frontend-lld.md` Section 8. Current phase: **Phase 3 — Processing + AI** (Phases 1 and 2 approved). Update this line when a phase is finished.
+- Work phase by phase as in `frontend-lld.md` Section 8. **Status on 23 December 2026:** pages of all phases are built (login, onboarding, dashboard, tender page, saved, settings, feedback and unsubscribe links, admin pages) and connected to the backend; Phases 3 to 6 wait for the developer's and Pranav Sir's review. Details are in `docs/project-status.md`. Update this line when the status changes.
 - Build atoms and molecules from `docs/design-system.md` before pages that use them.
 - One task = one branch = one pull request, with tests in the same PR.
 - **Update the docs in the same PR as the code (see the rule at the top).**
