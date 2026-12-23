@@ -1,5 +1,6 @@
 export { useRequestOtp } from './hooks/useRequestOtp';
 export { useSession } from './hooks/useSession';
+export { useSignOut } from './hooks/useSignOut';
 export { useUpdateMe } from './hooks/useUpdateMe';
 export { useVerifyOtp } from './hooks/useVerifyOtp';
 export { pathAfterSignIn, safeNextPath } from './next-path';

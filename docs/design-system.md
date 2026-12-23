@@ -362,15 +362,15 @@ A small molecule: a short message about an action that just finished, such as "S
 
 ![Diagram](images/design-system-image10.png)
 
-A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, and the user's initials.
+A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the brand blue primary-500 (22px bold, a large-text use), navigation, the user's initials and a ghost "Sign out".
 
-* **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) and whether the user is an admin.
+* **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) whether the user is an admin, onSignOut and signingOut ("Signing out…").
 
-* **Links:** Dashboard, Saved and Settings. A link stays current on the pages under it (Settings on /settings/channels).
+* **Links:** Dashboard and Settings. Saved comes back between them once /saved is built. A link stays current on the pages under it (Settings on /settings/channels).
 
 * **Look:** size-header-height (60px) on a surface background with a size-header-border (3px) primary-500 bottom border; the wordmark uses the wordmark type style; links ink-muted (surface-muted on hover), the current one primary-600 on primary-50; the initials sit in a 32px primary-50 circle (radius-full) in primary-600, with "Signed in as <name>" for screen readers.
 
-* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
+* Admin users see one more link, Admin (to /admin/sources, current on every /admin page). On mobile (under md) the links and Sign out move into a ghost "Menu" button with aria-expanded; the menu opens under the header with shadow-md, above the page content and closes on Escape, on a link and on a new page.
 
 * There is no logo yet: the wordmark is plain type.
 
@@ -453,6 +453,18 @@ A large molecule: the alert channels in Settings.
 Two molecules of the landing page. ExampleMatch is a figure captioned "Example": what a user writes, then the tender it finds with ScoreBar, "Why it fits", value and time left. The data is fixed and nothing in it can be tapped, so it never reads as a real tender. HowItWorks shows numbered steps (number in h2 primary-600, h3 title, body ink-muted), one column on mobile and three from md up.
 
 The landing page itself: wordmark and "Sign in" at the top without the header border, one display headline, one button Link, then the steps. No prices, customer names, numbers of users or reviews unless they are real.
+
+### AdminNav
+
+A small molecule above every admin page: Sources, Failed jobs, Metrics. Same link look as the Header; the current link has aria-current="page" and stays current on the pages under it.
+
+### FailedJobsTable
+
+A large molecule on /admin/dlq, with the table look of SourcesTable. Columns: Failed (IST), Job (topic in mono, number under it), Tries, Error (danger, "Not recorded" when missing) and a small outline "Replay". The consumer provides jobs, loading, replayingIds and onReplay.
+
+### MetricTiles
+
+A large molecule on /admin/metrics: single numbers side by side, one column on mobile, three from md up. Each tile is a surface card with the label (label, ink-muted), the value (h1, tabular figures) and a note (body-sm). A tile that needs a look shows its value in danger with a warning icon, never by colour alone. No charts: the full numbers live in Grafana.
 
 ### PublicCard and UnsubscribeCard
 

@@ -40,7 +40,8 @@ nivida-frontend/
 │   │   │   └── settings/page.tsx         # alert channels, learned preferences
 │   │   │       └── profile/page.tsx      # business paragraph, filters, name, phone
 │   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
-│   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/ (Phase 6)
+│   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/
+│   │   ├── SignedInHeader.tsx            # Header with session and Sign out, used by both layouts
 │   │   ├── layout.tsx   error.tsx   not-found.tsx
 │   ├── components/                       # UI only, built from the design system
 │   │   ├── atoms/                        # Button, Input, Textarea, Select, Checkbox, Badge, Icon,
@@ -57,7 +58,8 @@ nivida-frontend/
 │   │   └── feedback/   admin/   email-links/
 │   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
-│   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
+│   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns,
+│   │            useFailedJobs, useReplayJobs, useMetrics)
 │   │           (tenders: useTender, key ['tender', id])
 │   │           (recommendations: useRecommendations, useSaveTender; filters.ts reads and writes the URL filters)
 │   │           (onboarding: useBusinessProfile, useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel,
@@ -250,15 +252,15 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |
-| /saved | User | Saved tenders sorted by closing date. Not built yet: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
+| /saved | User | Saved tenders sorted by closing date. Not built yet, so the Header has no link to it: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
 | /settings | User | Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Links to /settings/profile | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset |
 | /settings/profile | User | Edit the business paragraph and filters in one form, and name and mobile number in another. A 404 on the business profile is read as "none yet" and shows an empty form with examples. Each form is mounted once its data is there, so a refetch never overwrites what is typed | GET, PUT /me/business\_profile, GET, PATCH /me |
 | /f/\[token\] | Public (signed link) | "Save my answer" records the tap from an alert, then shows the backend message and a link to the tender. The answer is not sent on load, because mail scanners open every link in an email. Reason chips wait for the API: api-contracts.md has no reason on POST /f/{token} and no body for GET /f/{token} | POST /f/{token} |
 | /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then the backend message with a link to Settings. When the channel is off already, only "stop all alerts" is offered | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
 | /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors (RunsTable), newest first, 20 at a time with Load more | GET /admin/sources/{id}/runs, GET /admin/sources (for the name) |
-| /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
-| /admin/metrics | Admin | Queue lag, failure rates, AI cost, feedback and relevant rates | /admin/metrics |
+| /admin/dlq | Admin | Failed events and alerts; replay one, or all after a second tap. "Replay all" sends one request per job, one after another: a job the backend refuses is skipped, a server or network failure stops the rest. The API has no paging for this list and no "replay all"; its topic filter is not used yet | GET /admin/dlq, POST /admin/dlq/{id}/replay |
+| /admin/metrics | Admin | Failing sources, failed jobs, jobs waiting, alerts sent, alert failure rate, AI cost today, users; refreshed every minute. Queue lag and feedback rates are not in the API | GET /admin/metrics |
 
 **Changes asked of the backend API** (nivida-backend/docs/api-contracts.md). Until they are made, the web app works without them:
 
@@ -305,9 +307,9 @@ export function useGiveFeedback({ onSuccess, onError }) {
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\], \['admin','dlq'\], \['admin','metrics'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
-* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins, and sends a signed-in user on / to /dashboard. It runs on /, /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
+* **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; useSignOut() posts /auth/logout and then loads /login as a new page, which also empties the query cache; middleware.ts redirects signed-out users and non-admins, and sends a signed-in user on / to /dashboard. It runs on /, /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
 * **Forms:** React Hook Form with Zod schemas that mirror backend rules; backend 422 errors are shown on the matching field.
 

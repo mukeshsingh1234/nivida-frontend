@@ -1,11 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Header, headerLinks, initialsOf } from './Header';
 
 function renderHeader(props: Partial<Parameters<typeof Header>[0]> = {}) {
-  return render(<Header currentPath="/dashboard" userName="Rakesh Sharma" {...props} />);
+  return render(
+    <Header currentPath="/dashboard" userName="Rakesh Sharma" onSignOut={vi.fn()} {...props} />,
+  );
 }
 
 /** The desktop nav is always rendered; CSS hides it under md. */
@@ -31,11 +33,11 @@ describe('Header', () => {
   });
 
   it('marks the current page with aria-current and the selected colours', () => {
-    renderHeader({ currentPath: '/saved' });
+    renderHeader({ currentPath: '/settings' });
     const nav = desktopNav();
-    const saved = within(nav).getByRole('link', { name: 'Saved' });
-    expect(saved).toHaveAttribute('aria-current', 'page');
-    expect(saved).toHaveClass('bg-primary-50', 'text-primary-600');
+    const settings = within(nav).getByRole('link', { name: 'Settings' });
+    expect(settings).toHaveAttribute('aria-current', 'page');
+    expect(settings).toHaveClass('bg-primary-50', 'text-primary-600');
     const dashboard = within(nav).getByRole('link', { name: 'Dashboard' });
     expect(dashboard).not.toHaveAttribute('aria-current');
     expect(dashboard).toHaveClass('text-ink-muted');
@@ -58,7 +60,9 @@ describe('Header', () => {
     const { rerender } = renderHeader();
     expect(within(desktopNav()).queryByRole('link', { name: 'Admin' })).toBeNull();
 
-    rerender(<Header currentPath="/admin/dlq" userName="Rakesh Sharma" isAdmin />);
+    rerender(
+      <Header currentPath="/admin/dlq" userName="Rakesh Sharma" isAdmin onSignOut={vi.fn()} />,
+    );
     const admin = within(desktopNav()).getByRole('link', { name: 'Admin' });
     expect(admin).toHaveAttribute('href', '/admin/sources');
     expect(admin).toHaveAttribute('aria-current', 'page');
@@ -71,7 +75,7 @@ describe('Header', () => {
   });
 
   it('shows no initials while the user is not known yet', () => {
-    render(<Header currentPath="/dashboard" />);
+    render(<Header currentPath="/dashboard" onSignOut={vi.fn()} />);
     expect(screen.queryByText(/Signed in as/)).toBeNull();
   });
 
@@ -86,7 +90,7 @@ describe('Header', () => {
     const closeButton = screen.getByRole('button', { name: 'Close menu' });
     expect(closeButton).toHaveAttribute('aria-expanded', 'true');
     const menu = document.getElementById(closeButton.getAttribute('aria-controls')!)!;
-    expect(within(menu).getAllByRole('link')).toHaveLength(3);
+    expect(within(menu).getAllByRole('link')).toHaveLength(2);
 
     await user.click(closeButton);
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
@@ -105,11 +109,11 @@ describe('Header', () => {
     const { rerender } = renderHeader();
     await user.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = screen.getAllByRole('navigation')[1]!;
-    await user.click(within(menu).getByRole('link', { name: 'Saved' }));
+    await user.click(within(menu).getByRole('link', { name: 'Settings' }));
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Menu' }));
-    rerender(<Header currentPath="/saved" userName="Rakesh Sharma" />);
+    rerender(<Header currentPath="/settings" userName="Rakesh Sharma" onSignOut={vi.fn()} />);
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
   });
 
@@ -122,8 +126,25 @@ describe('Header', () => {
     expect(within(desktopNav()).getByRole('link', { name: 'Dashboard' })).toHaveFocus();
     await user.tab();
     await user.tab();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+  });
+
+  it('signs out from the bar and from the mobile menu', async () => {
+    const user = userEvent.setup();
+    const onSignOut = vi.fn();
+    renderHeader({ onSignOut });
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = screen.getAllByRole('navigation')[1]!;
+    await user.click(within(menu).getByRole('button', { name: 'Sign out' }));
+    expect(onSignOut).toHaveBeenCalledTimes(2);
+  });
+
+  it('is busy while signing out', () => {
+    renderHeader({ signingOut: true });
+    expect(screen.getByRole('button', { name: /Signing out…/ })).toBeDisabled();
   });
 });
 
@@ -140,17 +161,8 @@ describe('initialsOf', () => {
 });
 
 describe('headerLinks', () => {
-  it('lists Dashboard, Saved and Settings, plus Admin for admins', () => {
-    expect(headerLinks(false).map((link) => link.label)).toEqual([
-      'Dashboard',
-      'Saved',
-      'Settings',
-    ]);
-    expect(headerLinks(true).map((link) => link.label)).toEqual([
-      'Dashboard',
-      'Saved',
-      'Settings',
-      'Admin',
-    ]);
+  it('lists Dashboard and Settings, plus Admin for admins', () => {
+    expect(headerLinks(false).map((link) => link.label)).toEqual(['Dashboard', 'Settings']);
+    expect(headerLinks(true).map((link) => link.label)).toEqual(['Dashboard', 'Settings', 'Admin']);
   });
 });

@@ -177,8 +177,13 @@ export default function ComponentsPreviewPage() {
       </Section>
 
       <Section title="Header">
-        <Header currentPath="/dashboard" userName="Rakesh Sharma" />
-        <Header currentPath="/admin/sources" userName="owner@sharmabuilders.in" isAdmin />
+        <Header currentPath="/dashboard" userName="Rakesh Sharma" onSignOut={() => {}} />
+        <Header
+          currentPath="/admin/sources"
+          userName="owner@sharmabuilders.in"
+          isAdmin
+          onSignOut={() => {}}
+        />
       </Section>
 
       <AdminPreview />
