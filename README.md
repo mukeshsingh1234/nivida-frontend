@@ -6,6 +6,7 @@ Built with Next.js 15, React 19, TypeScript, Tailwind CSS and TanStack Query. It
 
 ## Documents
 
+- [Project status](docs/project-status.md): the pages, what was checked and what is left
 - [High Level Design](docs/architecture.md): root document, the whole system
 - [Frontend Low Level Design](docs/frontend-lld.md): how this repo is built
 - [Design System](docs/design-system.md): tokens and components
@@ -48,4 +49,4 @@ See `.env.example`.
 
 ## Status
 
-Phase 3 — Processing + AI, in progress: the tender detail page is built against the API contract; its e2e test waits for the backend. Phases 1 and 2 are approved. See [docs/reviews](docs/reviews).
+All pages of the first release are built and work with the real backend in browser tests. The app is not deployed yet. [Project status](docs/project-status.md) lists the pages, what was checked and what is left.
