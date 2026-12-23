@@ -1,6 +1,6 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useEffect, useId, useState } from 'react';
 
@@ -24,12 +24,14 @@ export interface HeaderProps {
   userName?: string;
   /** Admin users see one more link, Admin. */
   isAdmin?: boolean;
+  onSignOut: () => void;
+  /** Sign out was tapped and is running. */
+  signingOut?: boolean;
 }
 
-/** Pages of the signed-in app (frontend-lld.md, section 4). */
+/** Pages of the signed-in app (frontend-lld.md, section 4). Saved joins them once it is built. */
 const USER_LINKS: HeaderLink[] = [
   { href: '/dashboard', label: 'Dashboard', section: '/dashboard' },
-  { href: '/saved', label: 'Saved', section: '/saved' },
   { href: '/settings', label: 'Settings', section: '/settings' },
 ];
 
@@ -56,10 +58,16 @@ const LINK_CURRENT = 'bg-primary-50 text-primary-600';
 const LINK_OTHER = 'text-ink-muted hover:bg-surface-muted hover:text-ink';
 
 /**
- * Top bar of the signed-in app (design-system.md, Header): the wordmark, navigation and
- * the user's initials. On mobile the links move into a menu button. Props only.
+ * Top bar of the signed-in app (design-system.md, Header): the wordmark, navigation,
+ * the user's initials and Sign out. On mobile the links and Sign out move into a menu button. Props only.
  */
-export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) {
+export function Header({
+  currentPath,
+  userName,
+  isAdmin = false,
+  onSignOut,
+  signingOut = false,
+}: HeaderProps) {
   // The menu remembers the page it was opened on, so going to a new page closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const menuOpen = openOn === currentPath;
@@ -96,6 +104,19 @@ export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) 
     </ul>
   );
 
+  const signOutButton = (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={LogOut}
+      loading={signingOut}
+      loadingLabel="Signing out…"
+      onClick={onSignOut}
+    >
+      Sign out
+    </Button>
+  );
+
   return (
     // z-10: the open mobile menu stays above the page content that follows the header.
     <header className="relative z-10 border-b-header border-primary-500 bg-surface">
@@ -120,6 +141,7 @@ export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) 
               <span className="sr-only">Signed in as {userName}</span>
             </>
           )}
+          <div className="hidden md:block">{signOutButton}</div>
           <div className="md:hidden">
             <Button
               variant="ghost"
@@ -142,6 +164,7 @@ export function Header({ currentPath, userName, isAdmin = false }: HeaderProps) 
           className="absolute inset-x-0 top-full border-b border-border bg-surface px-6 py-2 shadow-md md:hidden"
         >
           {renderLinks('flex flex-col gap-1')}
+          <div className="mt-2 border-t border-border pt-2">{signOutButton}</div>
         </nav>
       )}
     </header>

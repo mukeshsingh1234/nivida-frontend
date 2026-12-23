@@ -3,10 +3,11 @@ import { otpFromMailpit } from './helpers/auth';
 
 /**
  * First e2e journey (frontend-lld.md, section 8, Phase 1): a signed-out user opens a signed-in
- * page, is sent to /login, signs in with the OTP from Mailpit and comes back as a new user.
+ * page, is sent to /login, signs in with the OTP from Mailpit, comes back as a new user
+ * and signs out again.
  * Needs the backend docker stack (backend, postgres, mailpit) running.
  */
-test('a signed-out user signs in with an email OTP', async ({
+test('a signed-out user signs in with an email OTP and signs out', async ({
   page,
   request,
   context,
@@ -36,6 +37,14 @@ test('a signed-out user signs in with an email OTP', async ({
   await expect(page).toHaveURL(/\/onboarding$/);
   const cookies = await context.cookies();
   expect(cookies.find((cookie) => cookie.name === 'nv_session')?.httpOnly).toBe(true);
+
+  // Sign out: on a phone the button is in the menu. The session is gone afterwards.
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
 });
 
 test('a wrong code is shown under the code field', async ({ page }, testInfo) => {
