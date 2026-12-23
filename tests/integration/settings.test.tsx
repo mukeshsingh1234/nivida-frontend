@@ -128,6 +128,10 @@ describe('Settings page', () => {
     const user = renderPage();
     expect(await screen.findByText(/You have no channels yet/)).toBeInTheDocument();
     const add = async () => {
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: 'Send alerts on' }),
+        'whatsapp',
+      );
       await user.type(screen.getByRole('textbox', { name: 'WhatsApp number' }), '9876543210');
       await user.click(screen.getByRole('button', { name: 'Send code' }));
     };

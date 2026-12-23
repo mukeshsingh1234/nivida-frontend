@@ -2,7 +2,7 @@ import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/reac
 
 import { feedbackKeys } from '../keys';
 import { feedbackService } from '../services/feedback.service';
-import type { FeedbackAnswer, FeedbackInput } from '../types';
+import type { FeedbackAnswer, FeedbackInput, FeedbackReason } from '../types';
 
 /** What the screen shows for a tender, and the last answer the backend accepted. */
 interface AnswerEntry {
@@ -11,14 +11,18 @@ interface AnswerEntry {
   /** Counts the answers given, so a failed one knows whether a newer one is shown. */
   count: number;
 }
+/** The feedback of GET /recommendations and GET /tenders/{id}. */
+interface KnownAnswer {
+  relevant: boolean;
+  reason: FeedbackReason | null;
+}
 type Answers = Record<number, AnswerEntry>;
 
 const NO_ANSWERS: Answers = {};
 
 /**
  * Sends Relevant or Not relevant. The answer shows at once and goes back to the last accepted one
- * if the request fails. No endpoint returns earlier answers, so only those given since the app was
- * opened are known. Requests run one after another, because the latest answer wins.
+ * if the request fails. Earlier answers come with the tender from the API. Requests run one after another, because the latest answer wins.
  */
 export function useGiveFeedback({
   onSuccess,
@@ -56,6 +60,10 @@ export function useGiveFeedback({
         queryKey: feedbackKeys.affected,
         refetchType: 'none',
       });
+      void queryClient.invalidateQueries({
+        queryKey: feedbackKeys.tender(input.tender_id),
+        refetchType: 'none',
+      });
       onSuccess?.(input);
     },
     onError: (error, input, given) => {
@@ -68,7 +76,10 @@ export function useGiveFeedback({
   });
 
   return {
-    answerFor: (tenderId: number): FeedbackAnswer | undefined => answers[tenderId]?.shown,
+    /** `known` is the answer the API sent with the tender; one given since then wins. */
+    answerFor: (tenderId: number, known?: KnownAnswer | null): FeedbackAnswer | undefined =>
+      answers[tenderId]?.shown ??
+      (known ? { relevant: known.relevant, reason: known.reason ?? undefined } : undefined),
     giveFeedback: (input: FeedbackInput) => mutate(input),
   };
 }

@@ -28,7 +28,9 @@ const tender = (id: number): Recommendation => ({
   status: 'open',
   score: 0.87,
   reasons: ['road work'],
+  documents_locked: false,
   saved: false,
+  feedback: null,
 });
 
 let requests: string[];

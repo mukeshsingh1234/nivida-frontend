@@ -118,5 +118,7 @@ export const tenderFixtures = {
     ],
     sources: [{ portal: 'uktenders.gov.in', url: 'https://uktenders.gov.in/t/90412' }],
     amendments: [{ at: '2026-12-28T09:00:00Z', change: 'closing date moved to 6 Jan' }],
+    saved: false,
+    feedback: null,
   } satisfies Tender,
 };

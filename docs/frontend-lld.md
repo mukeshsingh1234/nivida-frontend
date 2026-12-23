@@ -36,7 +36,7 @@ nivida-frontend/
 │   │   │   ├── onboarding/page.tsx       # 3-step wizard
 │   │   │   ├── dashboard/page.tsx        # recommended tenders
 │   │   │   ├── tenders/[id]/page.tsx     # tender detail
-│   │   │   ├── saved/page.tsx            # saved tenders
+│   │   │   ├── saved/page.tsx            # saved tenders, the one that closes first on top
 │   │   │   └── settings/page.tsx         # alert channels, learned preferences
 │   │   │       └── profile/page.tsx      # business paragraph, filters, name, phone
 │   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
@@ -196,7 +196,7 @@ sequenceDiagram
 
 *Changing data. Feedback is shown at once and rolled back only if the backend refuses it.*
 
-**Writing.** When the user taps Not relevant, useGiveFeedback first stores the answer in the cache under \['feedback'\] so the screen updates immediately (GET /recommendations and GET /tenders/{id} do not return the user's answer), then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale but does not reload it at once: the backend leaves out tenders marked not relevant, and the card would vanish before the user picks a reason. The new ranking comes with the next refresh (window focus, 5 minutes or coming back to the page). On an error the API client throws an ApiError, the hook puts back the last answer the backend accepted, unless a newer answer is already shown, and the toast shows error.message from the backend with a retry button.
+**Writing.** When the user taps Not relevant, useGiveFeedback first stores the answer in the cache under \['feedback'\] so the screen updates immediately (an answer given since the app was opened wins over the one GET /recommendations and GET /tenders/{id} sent), then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale but does not reload it at once: the backend leaves out tenders marked not relevant, and the card would vanish before the user picks a reason. The new ranking comes with the next refresh (window focus, 5 minutes or coming back to the page). On an error the API client throws an ApiError, the hook puts back the last answer the backend accepted, unless a newer answer is already shown, and the toast shows error.message from the backend with a retry button.
 
 The three files, cut down to what matters:
 
@@ -253,16 +253,16 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | A page that breaks | Everyone | error.tsx: "This page could not be shown" in a PublicCard with "Try again" and a link to /. The technical error is not shown. Failed requests are handled on the page itself | None |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
-| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |
-| /saved | User | Saved tenders sorted by closing date. Not built yet, so the Header has no link to it: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
+| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save or remove, feedback buttons with the user's earlier answer. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT, DELETE /tenders/{id}/save |
+| /saved | User | Saved tenders, the one that closes first on top, with a Closed, Cancelled or Awarded badge on those that are over; 20 at a time with a Load more button. A tender taken out stays on screen until the page is opened again, so a wrong tap can be undone | GET /recommendations?saved=true, PUT, DELETE /tenders/{id}/save, POST /feedback |
 | /settings | User | Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Links to /settings/profile | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset |
 | /settings/profile | User | Edit the business paragraph and filters in one form, and name and mobile number in another. A 404 on the business profile is read as "none yet" and shows an empty form with examples. Each form is mounted once its data is there, so a refetch never overwrites what is typed | GET, PUT /me/business\_profile, GET, PATCH /me |
-| /f/\[token\] | Public (signed link) | "Save my answer" records the tap from an alert, then shows the backend message and a link to the tender. The answer is not sent on load, because mail scanners open every link in an email. Reason chips wait for the API: api-contracts.md has no reason on POST /f/{token} and no body for GET /f/{token} | POST /f/{token} |
+| /f/\[token\] | Public (signed link) | Shows the tender and the answer of the link, with optional ReasonChips for Not relevant. "Save my answer" records it, then shows the backend message and a link to the tender. The answer is not sent on load, because mail scanners open every link in an email. | GET, POST /f/{token} |
 | /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then the backend message with a link to Settings. When the channel is off already, only "stop all alerts" is offered | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
 | /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors (RunsTable), newest first, 20 at a time with Load more | GET /admin/sources/{id}/runs, GET /admin/sources (for the name) |
 | /admin/dlq | Admin | Failed events and alerts; replay one, or all after a second tap. "Replay all" sends one request per job, one after another: a job the backend refuses is skipped, a server or network failure stops the rest. The API has no paging for this list and no "replay all"; its topic filter is not used yet | GET /admin/dlq, POST /admin/dlq/{id}/replay |
-| /admin/metrics | Admin | Failing sources, failed jobs, jobs waiting, alerts sent, alert failure rate, AI cost today, users; refreshed every minute. Queue lag and feedback rates are not in the API | GET /admin/metrics |
+| /admin/metrics | Admin | Failing sources, failed jobs, jobs waiting, alerts sent, alert failure rate, AI cost today ("Not measured" while the API sends null), users; refreshed every minute. Queue lag and feedback rates are not in the API | GET /admin/metrics |
 
 **Changes asked of the backend API** (nivida-backend/docs/api-contracts.md). Until they are made, the web app works without them:
 
@@ -275,6 +275,7 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | Component | Props / behaviour |
 | :---- | :---- |
 | TenderCard (molecule) | tender, match (score, reason), feedback, onOpen, onFeedback. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
+| SaveButton (molecule) | title, saved, onSave(saved). "Save tender" or "Remove from saved"; on the TenderCard and the tender page. |
 | FilterBar (molecule) | values, errors, onApply, onClear. State, value range and closing time; the page keeps them in the URL. |
 | FeedbackButtons (molecule) | title, value (relevant, reason), onChange(value). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes value and onChange from useGiveFeedback, which shows the answer at once and rolls back with a toast if the request fails. |
 | ReasonChips (molecule) | value, onChange(reason). Chips for the reasons of POST /feedback: wrong\_work, wrong\_area, too\_big, too\_small, other; optional. "Update my filters" for location and value waits for the settings page. |
@@ -300,16 +301,14 @@ export function useGiveFeedback({ onSuccess, onError }) {
 
 * **Preview of matching tenders:** no endpoint returns matches for a paragraph that is not saved yet. Step 1 has no preview until there is one.
 * **State codes:** the contract only shows UK and UP. The web app sends the codes in lib/states.ts (for example CG, OD, TG, DH); the backend should confirm the full list.
-* **New code for a channel:** no endpoint sends the code again. A user who lost it cannot verify that channel; the web app only lets them enter the code they have.
-* **GET /recommendations and GET /tenders/{id}:** return the user's current feedback (relevant and reason, or null), so the buttons still show it after a reload.
+* **WhatsApp:** the backend refuses a WhatsApp channel until it has a provider, so Email is the first and preselected choice.
+* **New code for a channel:** adding an unverified channel again sends a new code. The web app does this with the add form; it has no separate button.
 * **Feedback reasons:** POST /feedback takes wrong\_area, wrong\_work, too\_big, too\_small and other; the feedback\_reason enum in the architecture document has wrong\_work\_type, wrong\_location, value\_mismatch, not\_eligible and duplicate. Keep one list. The web app follows api-contracts.md.
-* **GET /me/business\_profile:** say what it answers when no profile is saved yet. The web app reads 404 as "none yet".
-* **GET and POST /f/{token}:** give the body of GET (at least the tender title and the answer, so the page can name them) and accept an optional reason on POST, as the backend LLD plans.
 * **types:** say whether an empty list is allowed, and what it means.
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\], \['admin','dlq'\], \['admin','metrics'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['feedback\_link', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\], \['admin','dlq'\], \['admin','metrics'\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; useSignOut() posts /auth/logout and then loads /login as a new page, which also empties the query cache; middleware.ts redirects signed-out users and non-admins, and sends a signed-in user on / to /dashboard. It runs on /, /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 

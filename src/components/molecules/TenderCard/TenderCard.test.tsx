@@ -14,6 +14,7 @@ const tender: TenderCardData = {
   status: 'open',
   score: 0.87,
   reasons: ['road work', 'Dehradun district'],
+  documents_locked: false,
   saved: false,
 };
 const now = new Date('2026-12-23T06:00:00Z');
@@ -103,5 +104,25 @@ describe('TenderCard', () => {
     expect(screen.getByRole('button', { name: 'Not relevant', pressed: true })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Relevant' }));
     expect(onFeedback).toHaveBeenCalledWith({ relevant: true });
+  });
+
+  it('says when a saved tender is over or its documents are locked, and hides an empty score', () => {
+    const props = { onFeedback: vi.fn(), onSave: vi.fn(), now };
+    const { rerender } = render(
+      <TenderCard
+        {...props}
+        tender={{ ...tender, status: 'cancelled', score: 0, reasons: [], documents_locked: true }}
+      />,
+    );
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.getByText('Documents locked')).toBeInTheDocument();
+    expect(screen.queryByText(/% match/)).not.toBeInTheDocument();
+    for (const [status, label] of [
+      ['closed', 'Closed'],
+      ['awarded', 'Awarded'],
+    ] as const) {
+      rerender(<TenderCard {...props} tender={{ ...tender, status }} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
   });
 });

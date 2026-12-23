@@ -80,5 +80,6 @@ export interface AdminMetrics {
   dead_jobs: number;
   /** Names of sources. */
   sources_failing: string[];
-  ai_cost_today_rupees: number;
+  /** null until the backend stores the cost per day. */
+  ai_cost_today_rupees: number | null;
 }

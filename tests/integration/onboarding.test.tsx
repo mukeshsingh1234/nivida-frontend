@@ -106,6 +106,7 @@ describe('Onboarding page', { timeout: 20_000 }, () => {
       },
     ]);
 
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Send alerts on' }), 'whatsapp');
     await user.type(screen.getByRole('textbox', { name: 'WhatsApp number' }), '9876543210');
     await user.click(screen.getByRole('button', { name: 'Send code' }));
     const code = await screen.findByRole('textbox', { name: '6-digit code' });
@@ -179,6 +180,7 @@ describe('Onboarding page', { timeout: 20_000 }, () => {
     ];
     const user = renderPage();
     await toChannels(user);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Send alerts on' }), 'whatsapp');
     await user.type(screen.getByRole('textbox', { name: 'WhatsApp number' }), '9876543210');
     await user.click(screen.getByRole('button', { name: 'Send code' }));
     expect(await screen.findByText('This channel is already added.')).toBeInTheDocument();

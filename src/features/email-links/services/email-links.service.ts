@@ -1,11 +1,23 @@
 import { api } from '@/lib/api-client';
 
-import type { FeedbackLinkResult, UnsubscribeInfo, UnsubscribeScope } from '../types';
+import type {
+  FeedbackLinkInfo,
+  FeedbackLinkReason,
+  FeedbackLinkResult,
+  UnsubscribeInfo,
+  UnsubscribeScope,
+} from '../types';
 
 /** The public endpoints behind the links of an alert email: no login, the token is the proof. */
 export const emailLinksService = {
-  confirmFeedback: (token: string) =>
-    api<FeedbackLinkResult>(`/f/${encodeURIComponent(token)}`, { method: 'POST' }),
+  feedbackInfo: (token: string, signal?: AbortSignal) =>
+    api<FeedbackLinkInfo>(`/f/${encodeURIComponent(token)}`, { signal }),
+
+  confirmFeedback: (token: string, reason?: FeedbackLinkReason) =>
+    api<FeedbackLinkResult>(`/f/${encodeURIComponent(token)}`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
 
   unsubscribeInfo: (token: string, signal?: AbortSignal) =>
     api<UnsubscribeInfo>(`/u/${encodeURIComponent(token)}`, { signal }),

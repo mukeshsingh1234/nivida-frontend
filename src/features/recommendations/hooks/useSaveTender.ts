@@ -14,7 +14,10 @@ export interface SaveTenderInput {
   saved: boolean;
 }
 
-/** Marks one tender in every cached list, whatever its filters. */
+/** The page of one tender. Features do not import each other, so the key is repeated here. */
+const tenderKey = (id: number) => ['tender', id] as const;
+
+/** Marks one tender in every cached list, whatever its filters, and on its own page. */
 function setSaved(queryClient: QueryClient, { tenderId, saved }: SaveTenderInput) {
   queryClient.setQueriesData<InfiniteData<RecommendationsPage>>(
     { queryKey: recommendationKeys.all },
@@ -28,6 +31,10 @@ function setSaved(queryClient: QueryClient, { tenderId, saved }: SaveTenderInput
           ),
         })),
       },
+  );
+  queryClient.setQueryData<{ saved: boolean }>(
+    tenderKey(tenderId),
+    (tender) => tender && { ...tender, saved },
   );
 }
 
@@ -45,9 +52,16 @@ export function useSaveTender({
       saved ? recommendationsService.save(tenderId) : recommendationsService.unsave(tenderId),
     onMutate: async (input) => {
       // A list request already on its way would bring the old value back.
-      await queryClient.cancelQueries({ queryKey: recommendationKeys.all });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: recommendationKeys.all }),
+        queryClient.cancelQueries({ queryKey: tenderKey(input.tenderId) }),
+      ]);
       setSaved(queryClient, input);
     },
+    // Only marked as stale: Saved is loaded again when it is opened, and a tender taken out
+    // there stays on screen until then, so a wrong tap can be undone.
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: recommendationKeys.all, refetchType: 'none' }),
     onError: (error, input) => {
       setSaved(queryClient, { ...input, saved: !input.saved });
       onError?.(error, input);

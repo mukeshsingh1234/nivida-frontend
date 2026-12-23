@@ -10,8 +10,8 @@ export type ChannelType = 'whatsapp' | 'email';
 
 export const CHANNEL_LABEL: Record<ChannelType, string> = { whatsapp: 'WhatsApp', email: 'Email' };
 const TYPE_OPTIONS = [
-  { value: 'whatsapp', label: CHANNEL_LABEL.whatsapp },
   { value: 'email', label: CHANNEL_LABEL.email },
+  { value: 'whatsapp', label: CHANNEL_LABEL.whatsapp },
 ];
 
 export interface AddChannelFormProps {

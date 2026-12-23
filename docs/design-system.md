@@ -366,7 +366,7 @@ A large molecule: the top bar of the signed-in app. The wordmark "Nivida" in the
 
 * **The consumer provides** the current route (sets aria-current="page"), the user's name for the initials (the email while a new user has no name yet) whether the user is an admin, onSignOut and signingOut ("Signing out…").
 
-* **Links:** Dashboard and Settings. Saved comes back between them once /saved is built. A link stays current on the pages under it (Settings on /settings/channels).
+* **Links:** Dashboard, Saved and Settings. A link stays current on the pages under it (Settings on /settings/channels).
 
 * **Look:** size-header-height (60px) on a surface background with a size-header-border (3px) primary-500 bottom border; the wordmark uses the wordmark type style; links ink-muted (surface-muted on hover), the current one primary-600 on primary-50; the initials sit in a 32px primary-50 circle (radius-full) in primary-600, with "Signed in as <name>" for screen readers.
 
@@ -536,9 +536,9 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 
 * **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and the save Button, then FeedbackButtons on a row of their own, so the reasons can open under them.
 
-* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended badge and whether it is saved. It does not send the user's earlier answer either, so FeedbackButtons show only answers given since the app was opened.
+* **What the API sends today:** GET /recommendations has no district, external ID, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended and Documents locked badges, whether it is saved and the user's earlier answer. A saved tender can also be Closed, Cancelled or Awarded, and shows no ScoreBar when its score is 0.
 
-* **Saving:** a small ghost Button in the footer, "Save tender" with a bookmark icon or "Remove from saved" with a ticked one; the tender title is added for screen readers. It changes at once; if the request fails it goes back and a toast offers Retry.
+* **Saving:** SaveButton (a molecule of its own, also on the tender page): a small ghost Button in the footer, "Save tender" with a bookmark icon or "Remove from saved" with a ticked one; the tender title is added for screen readers. It changes at once; if the request fails it goes back and a toast offers Retry.
 
 * **Badges shown:** New (first 24 hours), Amended (with the latest change note on the tender page), Documents locked, Cancelled, work type. At most four; drop work type first.
 
@@ -550,7 +550,7 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 
 A large molecule: the whole tender on /tenders/[id], as GET /tenders/{id} returns it. Built from atoms and smaller molecules: Badge, DaysLeft, Link, DocumentsList, VersionTimeline.
 
-* **The consumer provides** the tender. This molecule has no state of its own. The page puts FeedbackButtons under it, below "Is this tender relevant for you?"; Save waits for the API.
+* **The consumer provides** the tender. This molecule has no state of its own. The page puts FeedbackButtons under it, below "Is this tender relevant for you?", and SaveButton between them.
 
 * **Order, top to bottom:**
   1. Title (h1) and a meta line (body-sm, ink-muted): department, state, NIT number in mono.

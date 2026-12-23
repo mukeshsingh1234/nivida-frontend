@@ -21,9 +21,17 @@ function renderPage(page: ReactElement) {
 }
 
 describe('Feedback link page', () => {
+  const serveLink = (relevant: boolean) =>
+    server.use(
+      http.get(apiUrl('/f/:token'), () =>
+        HttpResponse.json({ tender_id: 90412, title: 'RCC road, Vikasnagar', relevant }),
+      ),
+    );
+
   it('sends the answer only after a tap, then links to the tender', async () => {
     const message = 'Thanks, we will show you more tenders like this.';
     const tokens: unknown[] = [];
+    serveLink(true);
     server.use(
       http.post(apiUrl('/f/:token'), ({ params }) => {
         tokens.push(params.token);
@@ -31,7 +39,10 @@ describe('Feedback link page', () => {
       }),
     );
     const user = renderPage(<FeedbackLinkPage />);
-    const save = screen.getByRole('button', { name: 'Save my answer' });
+    const save = await screen.findByRole('button', { name: 'Save my answer' });
+    expect(screen.getByText('RCC road, Vikasnagar')).toBeInTheDocument();
+    expect(screen.getByText('Relevant')).toBeInTheDocument();
+    expect(screen.queryByText('Why? (optional)')).not.toBeInTheDocument();
     expect(tokens).toEqual([]);
     await user.click(save);
     expect(await screen.findByText(message)).toBeInTheDocument();
@@ -40,6 +51,35 @@ describe('Feedback link page', () => {
       'href',
       '/tenders/90412',
     );
+  });
+
+  it('sends the reason of a Not relevant link', async () => {
+    const sent: unknown[] = [];
+    serveLink(false);
+    server.use(
+      http.post(apiUrl('/f/:token'), async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ message: 'Thanks', tender_id: 90412 });
+      }),
+    );
+    const user = renderPage(<FeedbackLinkPage />);
+    expect(await screen.findByText('Not relevant')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Value too low' }));
+    await user.click(screen.getByRole('button', { name: 'Save my answer' }));
+    expect(await screen.findByText('Thanks')).toBeInTheDocument();
+    expect(sent).toEqual([{ reason: 'too_small' }]);
+  });
+
+  it('explains a link that has expired before it was opened', async () => {
+    const message = 'This link has expired.';
+    server.use(
+      http.get(apiUrl('/f/:token'), () =>
+        HttpResponse.json(errorBody('FEEDBACK_LINK_INVALID', message), { status: 410 }),
+      ),
+    );
+    renderPage(<FeedbackLinkPage />);
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('explains an expired link, and lets other errors be tried again', async () => {
@@ -53,8 +93,9 @@ describe('Feedback link page', () => {
         HttpResponse.json(errorBody('FEEDBACK_LINK_INVALID', expired), { status: 410 }),
       ),
     );
+    serveLink(true);
     const user = renderPage(<FeedbackLinkPage />);
-    await user.click(screen.getByRole('button', { name: 'Save my answer' }));
+    await user.click(await screen.findByRole('button', { name: 'Save my answer' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(errors.forbidden.error.message);
     await user.click(screen.getByRole('button', { name: 'Save my answer' }));
     expect(await screen.findByText(expired)).toBeInTheDocument();

@@ -1,13 +1,19 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { useState } from 'react';
 
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
+import { Skeleton } from '@/components/atoms/Skeleton';
 import { PublicCard } from '@/components/molecules/PublicCard';
+import { ReasonChips, type NotRelevantReason } from '@/components/molecules/ReasonChips';
 import { FormError } from '@/components/molecules/shared/form';
-import { useConfirmFeedbackLink } from '@/features/email-links';
+import { useConfirmFeedbackLink, useFeedbackLinkInfo } from '@/features/email-links';
 import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
+
+const errorMessage = (error: unknown) =>
+  error instanceof ApiError ? error.message : CLIENT_ERROR.INTERNAL_ERROR.message;
 
 /**
  * One-tap feedback from an alert (frontend-lld.md, section 4). The answer is sent on a tap, not on
@@ -15,17 +21,19 @@ import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
  */
 export default function FeedbackLinkPage() {
   const { token } = useParams<{ token: string }>();
+  const info = useFeedbackLinkInfo(token);
   const confirm = useConfirmFeedbackLink(token);
-  const { error, data } = confirm;
+  const [reason, setReason] = useState<NotRelevantReason>();
+  const error = confirm.error ?? info.error;
 
-  if (data) {
+  if (confirm.data) {
     return (
       <PublicCard title="Answer saved">
         <p role="status" className="text-body text-ink-muted">
-          {data.message}
+          {confirm.data.message}
         </p>
         <p className="text-body">
-          <Link href={`/tenders/${data.tender_id}`}>Open the tender</Link>
+          <Link href={`/tenders/${confirm.data.tender_id}`}>Open the tender</Link>
         </p>
       </PublicCard>
     );
@@ -42,23 +50,39 @@ export default function FeedbackLinkPage() {
       </PublicCard>
     );
   }
+  if (info.isPending) {
+    return (
+      <PublicCard title="Save your answer?">
+        <div role="status" aria-busy="true" aria-label="Loading the tender">
+          <Skeleton />
+        </div>
+      </PublicCard>
+    );
+  }
+  if (!info.data) {
+    return (
+      <PublicCard title="Could not open this link">
+        <FormError>{errorMessage(info.error)}</FormError>
+        <Button fullWidth variant="secondary" onClick={() => void info.refetch()}>
+          Try again
+        </Button>
+      </PublicCard>
+    );
+  }
+  const { title, relevant } = info.data;
   return (
     <PublicCard title="Save your answer?">
+      <p className="text-body text-ink">{title}</p>
       <p className="text-body text-ink-muted">
-        The answer you tapped in the alert helps Nivida choose your next tenders.
+        Your answer: <strong className="text-ink">{relevant ? 'Relevant' : 'Not relevant'}</strong>
       </p>
-      <FormError>
-        {error
-          ? error instanceof ApiError
-            ? error.message
-            : CLIENT_ERROR.INTERNAL_ERROR.message
-          : undefined}
-      </FormError>
+      {relevant ? null : <ReasonChips value={reason} onChange={setReason} />}
+      <FormError>{confirm.error ? errorMessage(confirm.error) : undefined}</FormError>
       <Button
         fullWidth
         loading={confirm.isPending}
         loadingLabel="Saving…"
-        onClick={() => confirm.mutate()}
+        onClick={() => confirm.mutate(reason)}
       >
         Save my answer
       </Button>

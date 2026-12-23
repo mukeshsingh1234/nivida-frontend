@@ -1,5 +1,15 @@
 /** Shapes of the signed links in alert emails (nivida-backend/docs/api-contracts.md). */
 
+/** GET /f/{token} */
+export interface FeedbackLinkInfo {
+  tender_id: number;
+  title: string;
+  relevant: boolean;
+}
+
+/** Optional in POST /f/{token}, for a Not relevant link. */
+export type FeedbackLinkReason = 'wrong_area' | 'wrong_work' | 'too_big' | 'too_small' | 'other';
+
 /** POST /f/{token} */
 export interface FeedbackLinkResult {
   message: string;

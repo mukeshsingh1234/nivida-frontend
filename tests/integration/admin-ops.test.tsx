@@ -115,6 +115,16 @@ describe('Metrics page', () => {
   };
   const tile = (label: string) => within(screen.getByText(label).parentElement!);
 
+  it('says when the AI cost is not measured', async () => {
+    server.use(
+      http.get(apiUrl('/admin/metrics'), () =>
+        HttpResponse.json({ ...metrics, ai_cost_today_rupees: null }),
+      ),
+    );
+    renderPage(<MetricsPage />);
+    expect(await screen.findByText('Not measured')).toBeInTheDocument();
+  });
+
   it('shows the numbers and links to what needs a look', async () => {
     server.use(http.get(apiUrl('/admin/metrics'), () => HttpResponse.json(metrics)));
     renderPage(<MetricsPage />);

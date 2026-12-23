@@ -9,9 +9,11 @@ import { Link } from '@/components/atoms/Link';
 import { Skeleton } from '@/components/atoms/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { FeedbackButtons } from '@/components/molecules/FeedbackButtons';
+import { SaveButton } from '@/components/molecules/SaveButton';
 import { TenderDetail } from '@/components/molecules/TenderDetail';
 import { Toast } from '@/components/molecules/Toast';
 import { feedbackThanks, useGiveFeedback, type FeedbackInput } from '@/features/feedback';
+import { useSaveTender, type SaveTenderInput } from '@/features/recommendations';
 import { isTenderId, useTender } from '@/features/tenders';
 import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
 
@@ -45,7 +47,7 @@ function Loading() {
   );
 }
 
-/** Tender detail (frontend-lld.md, section 4). Save waits for the API. */
+/** Tender detail (frontend-lld.md, section 4). */
 export default function TenderPage() {
   const params = useParams<{ id: string }>();
   const tenderId = Number(params.id);
@@ -56,6 +58,14 @@ export default function TenderPage() {
 
   const [notice, setNotice] = useState<Notice>();
   const closeNotice = useCallback(() => setNotice(undefined), []);
+  const saveTender = useSaveTender({
+    onError: (failure, input) =>
+      setNotice({ tone: 'danger', message: errorMessage(failure), retry: () => onSave(input) }),
+  });
+  const onSave = (input: SaveTenderInput) => {
+    closeNotice();
+    saveTender.mutate(input);
+  };
   const { answerFor, giveFeedback } = useGiveFeedback({
     onSuccess: (input) => {
       const message = feedbackThanks(input);
@@ -99,11 +109,18 @@ export default function TenderPage() {
       ) : tender.data ? (
         <>
           <TenderDetail tender={tender.data} />
+          <div>
+            <SaveButton
+              title={tender.data.title}
+              saved={tender.data.saved}
+              onSave={(saved) => onSave({ tenderId, saved })}
+            />
+          </div>
           <section className="flex flex-col gap-3 border-t border-border pt-6">
             <h2 className="text-h2 text-ink">Is this tender relevant for you?</h2>
             <FeedbackButtons
               title={tender.data.title}
-              value={answerFor(tenderId)}
+              value={answerFor(tenderId, tender.data.feedback)}
               onChange={(answer) => onFeedback({ tender_id: tenderId, ...answer })}
             />
           </section>
