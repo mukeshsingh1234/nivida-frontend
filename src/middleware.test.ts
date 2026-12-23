@@ -34,8 +34,9 @@ describe('middleware', () => {
     expect(res.headers.get('x-middleware-next')).toBe('1');
   });
 
-  it('runs on the signed-in and admin routes only', () => {
+  it('runs on the landing page and the signed-in and admin routes only', () => {
     expect(config.matcher).toEqual([
+      '/',
       '/onboarding/:path*',
       '/dashboard/:path*',
       '/tenders/:path*',

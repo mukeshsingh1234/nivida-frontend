@@ -64,6 +64,13 @@ describe('guardRedirect', () => {
     }
   });
 
+  it('sends a signed-in user from the landing page to /dashboard', () => {
+    const expired = token({ role: 'user', exp: NOW / 1000 - 1 });
+    expect(guardRedirect('/', '', userToken, NOW)).toBe('/dashboard');
+    expect(guardRedirect('/', '', undefined, NOW)).toBeUndefined();
+    expect(guardRedirect('/', '', expired, NOW)).toBeUndefined();
+  });
+
   it('does not match a path that only starts with the same letters', () => {
     expect(guardRedirect('/savedsearch', '', undefined, NOW)).toBeUndefined();
   });

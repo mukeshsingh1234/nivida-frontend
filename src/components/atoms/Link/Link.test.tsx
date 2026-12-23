@@ -22,4 +22,13 @@ describe('Link', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
+
+  it('can look like a primary button', () => {
+    render(
+      <Link href="/login" variant="button">
+        Start with your email
+      </Link>,
+    );
+    expect(screen.getByRole('link')).toHaveClass('bg-primary-600', 'h-10');
+  });
 });
