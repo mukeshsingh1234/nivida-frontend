@@ -36,6 +36,7 @@ nivida-frontend/
 │   │   │   ├── tenders/[id]/page.tsx     # tender detail
 │   │   │   ├── saved/page.tsx            # saved tenders
 │   │   │   └── settings/page.tsx         # alert channels, learned preferences
+│   │   │       └── profile/page.tsx      # business paragraph, filters, name, phone
 │   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
 │   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/ (Phase 6)
 │   │   ├── layout.tsx   error.tsx   not-found.tsx
@@ -57,7 +58,7 @@ nivida-frontend/
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
 │   │           (tenders: useTender, key ['tender', id])
 │   │           (recommendations: useRecommendations, useSaveTender; filters.ts reads and writes the URL filters)
-│   │           (onboarding: useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel,
+│   │           (onboarding: useBusinessProfile, useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel,
 │   │            useSetChannelsEnabled, useRemoveChannel; /settings uses the channel hooks too)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
@@ -247,7 +248,8 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date. Not built yet: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
-| /settings | User | One page. Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Not built yet: editing the business paragraph and filters, name and phone | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset; later /me, /me/business_profile |
+| /settings | User | Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Links to /settings/profile | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset |
+| /settings/profile | User | Edit the business paragraph and filters in one form, and name and mobile number in another. A 404 on the business profile is read as "none yet" and shows an empty form with examples. Each form is mounted once its data is there, so a refetch never overwrites what is typed | GET, PUT /me/business\_profile, GET, PATCH /me |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
 | /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then a confirmation with a link to Settings | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
@@ -272,6 +274,8 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | BusinessDescriptionStep (molecule, a step of the onboarding page) | field, length, onUseExample. Textarea (50-1000 characters, Zod) and example paragraphs. The preview of matching tenders waits for a backend endpoint. |
 | BusinessFiltersStep (molecule, a step of the onboarding page) | field bindings, amounts. States and types as checkbox groups, optional value range. |
 | ChannelsStep (molecule, a step of the onboarding page) | channels, verifying, type. Adds a channel, then asks for the code sent to it; can be skipped. |
+| BusinessProfileForm (molecule) | description, filters, onSubmit. The fields of both onboarding steps (BusinessFields) in one card. |
+| AccountForm (molecule) | email, name and phone bindings, onSubmit. |
 | ChannelList (molecule) | channels, onToggle, onEnterCode, onRemove. A Switch per verified channel, "Enter code" for the others, Remove with a second tap. |
 | ConfirmAction (molecule) | label, question, confirmLabel, open, onOpenChange, onConfirm. Asks once more before something that can't be undone. |
 | StepProgress (molecule) | steps, current. Shows which onboarding step the user is on. |
@@ -292,11 +296,12 @@ export function useGiveFeedback({ onSuccess, onError }) {
 * **New code for a channel:** no endpoint sends the code again. A user who lost it cannot verify that channel; the web app only lets them enter the code they have.
 * **GET /recommendations and GET /tenders/{id}:** return the user's current feedback (relevant and reason, or null), so the buttons still show it after a reload.
 * **Feedback reasons:** POST /feedback takes wrong\_area, wrong\_work, too\_big, too\_small and other; the feedback\_reason enum in the architecture document has wrong\_work\_type, wrong\_location, value\_mismatch, not\_eligible and duplicate. Keep one list. The web app follows api-contracts.md.
+* **GET /me/business\_profile:** say what it answers when no profile is saved yet. The web app reads 404 as "none yet".
 * **types:** say whether an empty list is allowed, and what it means.
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { normalizeMobile } from '@/lib/mobile';
+
 import {
   AMOUNT_MESSAGE,
   businessProfileSchema,
   channelSchema,
   EMAIL_MESSAGE,
-  normalizeMobile,
   parseAmount,
   RANGE_MESSAGE,
   WHATSAPP_MESSAGE,

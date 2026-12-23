@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { normalizeMobile } from '@/lib/mobile';
+
+import type { BusinessProfile } from './types';
+
 /** Mirrors the rules and messages of api-contracts.md (business profile and channels). */
 export const AMOUNT_MESSAGE = 'Enter a number, for example 50000000.';
 export const RANGE_MESSAGE = "Minimum value can't be more than maximum value.";
@@ -49,11 +53,14 @@ export const BUSINESS_PROFILE_DEFAULTS: BusinessProfileValues = {
   max_value: '',
 };
 
-/** An Indian mobile number as the API takes it, "+919876543210", or undefined. */
-export function normalizeMobile(text: string): string | undefined {
-  const match = /^(?:\+?91)?([6-9]\d{9})$/.exec(text.replace(/[\s-]/g, ''));
-  return match ? `+91${match[1]}` : undefined;
-}
+/** A saved profile as the text and lists of the form. */
+export const toProfileValues = (profile: BusinessProfile): BusinessProfileValues => ({
+  description: profile.description,
+  states: profile.states,
+  types: profile.types,
+  min_value: profile.min_value?.toString() ?? '',
+  max_value: profile.max_value?.toString() ?? '',
+});
 
 export const channelSchema = z
   .object({ type: z.enum(['whatsapp', 'email']), address: z.string().trim() })

@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OnboardingPage from '@/app/(user)/onboarding/page';
-import { DESCRIPTION_EXAMPLES } from '@/components/molecules/BusinessDescriptionStep';
+import { DESCRIPTION_EXAMPLES } from '@/components/molecules/BusinessFields';
 import type { Channel } from '@/features/onboarding';
 import { QueryProvider } from '@/lib/QueryProvider';
 

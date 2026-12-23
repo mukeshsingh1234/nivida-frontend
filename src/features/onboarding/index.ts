@@ -1,5 +1,6 @@
 export { useAddChannel, useChannels, useVerifyChannel } from './hooks/useChannels';
 export { useRemoveChannel, useSetChannelsEnabled } from './hooks/useChannelSettings';
+export { useBusinessProfile } from './hooks/useBusinessProfile';
 export { useSaveBusinessProfile } from './hooks/useSaveBusinessProfile';
 export { onboardingKeys } from './keys';
 export {
@@ -9,6 +10,7 @@ export {
   channelSchema,
   parseAmount,
   RANGE_MESSAGE,
+  toProfileValues,
 } from './schemas';
 export type {
   BusinessProfileOutput,

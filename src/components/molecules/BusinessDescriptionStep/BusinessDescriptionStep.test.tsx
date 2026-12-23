@@ -3,12 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  BusinessDescriptionStep,
   DESCRIPTION_EXAMPLES,
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
-  type BusinessDescriptionStepProps,
-} from '.';
+} from '@/components/molecules/BusinessFields';
+
+import { BusinessDescriptionStep, type BusinessDescriptionStepProps } from '.';
 
 function renderStep(props: Partial<BusinessDescriptionStepProps> = {}) {
   const onUseExample = vi.fn();

@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/atoms/Button';
+import { Link } from '@/components/atoms/Link';
 import { Skeleton } from '@/components/atoms/Skeleton';
 import { AddChannelForm, VerifyChannelForm } from '@/components/molecules/ChannelForms';
 import { ChannelList, type ChannelListItem } from '@/components/molecules/ChannelList';
@@ -122,7 +123,12 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-6">
-      <h1 className="text-h1 text-ink">Settings</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-h1 text-ink">Settings</h1>
+        <p className="text-body">
+          <Link href="/settings/profile">Edit your business and account</Link>
+        </p>
+      </div>
       <StepCard
         id="alerts-title"
         title="Alerts"

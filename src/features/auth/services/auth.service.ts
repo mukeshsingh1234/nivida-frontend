@@ -6,6 +6,7 @@ import type {
   OtpRequestResult,
   OtpVerifyInput,
   OtpVerifyResult,
+  UpdateMeInput,
 } from '../types';
 
 /** One function per Accounts endpoint (nivida-backend/docs/api-contracts.md). */
@@ -19,4 +20,7 @@ export const authService = {
   logout: () => api<void>('/auth/logout', { method: 'POST' }),
 
   me: (signal?: AbortSignal) => api<Me>('/me', { signal }),
+
+  updateMe: (input: UpdateMeInput) =>
+    api<Me>('/me', { method: 'PATCH', body: JSON.stringify(input) }),
 };

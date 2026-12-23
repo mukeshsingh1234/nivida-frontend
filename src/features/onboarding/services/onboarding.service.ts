@@ -12,6 +12,8 @@ import type {
 
 /** One function per endpoint of the business profile and the alert channels (nivida-backend/docs/api-contracts.md). */
 export const onboardingService = {
+  getProfile: (signal?: AbortSignal) => api<BusinessProfile>('/me/business_profile', { signal }),
+
   saveProfile: (input: BusinessProfileInput) =>
     api<BusinessProfile>('/me/business_profile', { method: 'PUT', body: JSON.stringify(input) }),
 

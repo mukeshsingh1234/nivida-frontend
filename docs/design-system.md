@@ -412,6 +412,14 @@ A large molecule: step 2 of /onboarding, the hard filters for matching.
 
 * **The consumer provides** the input bindings (one binding for all the boxes of a group), the errors, the two amounts as numbers, submitting, onSubmit and onBack. Primary "Save and continue" ("Saving…"), ghost "Back".
 
+### BusinessFields and BusinessProfileForm
+
+BusinessFields holds the fields of the two steps above, DescriptionField and FilterFields, so onboarding and settings look the same. BusinessProfileForm puts both in one card, "Your business", with a primary "Save business" ("Saving…"). The examples show only while no profile is saved, because a tap would replace the user's own text.
+
+### AccountForm
+
+A large molecule in settings: Name and Mobile number, both optional, with a secondary "Save account". The sign-in email stands in the intro as text, because the API can't change it. An empty box clears the field.
+
 ### ChannelsStep
 
 A large molecule: step 3 of /onboarding, where alerts are sent.

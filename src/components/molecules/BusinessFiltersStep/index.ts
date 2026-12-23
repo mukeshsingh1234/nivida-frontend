@@ -1,2 +1,2 @@
-export { BusinessFiltersStep, OPPORTUNITY_TYPES } from './BusinessFiltersStep';
+export { BusinessFiltersStep } from './BusinessFiltersStep';
 export type { BusinessFiltersStepProps } from './BusinessFiltersStep';
