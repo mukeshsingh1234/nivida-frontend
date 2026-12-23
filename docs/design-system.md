@@ -468,7 +468,7 @@ A large molecule on /admin/metrics: single numbers side by side, one column on m
 
 ### PublicCard and UnsubscribeCard
 
-PublicCard is the card of a page that opens from an alert email without login: the wordmark, an h1 and the content, with the look and width of LoginForm.
+PublicCard is the card of a page that opens from an alert email without login: the wordmark, an h1 and the content, with the look and width of LoginForm. The "Page not found" and "This page could not be shown" screens use it too.
 
 UnsubscribeCard is a PublicCard with the masked address and two full-width buttons: primary "Stop alerts on this email" (or "this WhatsApp number") and outline "Stop all alerts". While one is sent both are disabled. When the channel is off already, only "Stop all alerts" is left.
 
@@ -628,5 +628,7 @@ A large molecule: what changed in a tender since it was first published.
 * The header is 60px: surface with a 3px primary-500 bottom border.
 
 # 9. Brand mark
+
+* The browser tab icon (src/app/icon.svg) is a white N on primary-500, until there is a logo.
 
 * There is no logo yet. Set the wordmark "Nivida" in IBM Plex Sans Bold, primary-500, at 22px or larger.
