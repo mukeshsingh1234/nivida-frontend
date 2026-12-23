@@ -446,6 +446,12 @@ A large molecule: the alert channels in Settings.
 
 * **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
 
+### PublicCard and UnsubscribeCard
+
+PublicCard is the card of a page that opens from an alert email without login: the wordmark, an h1 and the content, with the look and width of LoginForm.
+
+UnsubscribeCard is a PublicCard with the masked address and two full-width buttons: primary "Stop alerts on this email" (or "this WhatsApp number") and outline "Stop all alerts". While one is sent both are disabled. When the channel is off already, only "Stop all alerts" is left.
+
 ### ConfirmAction
 
 A small molecule: asks once more, in place, before something that can't be undone (removing a channel, clearing learned preferences).
