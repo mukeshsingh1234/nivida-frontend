@@ -15,6 +15,7 @@ describe('Button', () => {
 
   it.each([
     ['secondary', 'bg-surface'],
+    ['outline', 'border-border-strong'],
     ['ghost', 'bg-transparent'],
     ['danger', 'bg-danger'],
   ] as const)('has the %s variant', (variant, cls) => {
@@ -98,5 +99,23 @@ describe('Button', () => {
   it('can be a submit button', () => {
     render(<Button type="submit">Send code</Button>);
     expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+  });
+
+  it('can be a choice that is on or off', () => {
+    const { rerender } = render(<Button variant="outline">Relevant</Button>);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed');
+    rerender(
+      <Button variant="outline" pressed={false} pressedTone="success">
+        Relevant
+      </Button>,
+    );
+    expect(screen.getByRole('button', { pressed: false })).toHaveClass('bg-surface');
+    rerender(
+      <Button variant="outline" pressed pressedTone="success">
+        Relevant
+      </Button>,
+    );
+    expect(screen.getByRole('button', { pressed: true })).toHaveClass('bg-success-bg');
+    expect(screen.getByRole('button')).not.toHaveClass('bg-surface');
   });
 });

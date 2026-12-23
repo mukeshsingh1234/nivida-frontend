@@ -110,7 +110,7 @@ flowchart LR
 | Page (the only organism) | Route file. Reads URL params, calls the feature hooks, passes data and callbacks to molecules and places them in a layout. No fetch calls; only layout classes. | app/(user)/dashboard/page.tsx |
 | Molecule / atom | UI from the design system. They only receive props (data and callbacks); they never call hooks for data. | TenderCard, FeedbackButtons, Button |
 | Hook | Wraps TanStack Query: query keys, caching, mutations, optimistic updates, invalidation | useRecommendations(filters), useGiveFeedback() |
-| Service | One function per API endpoint; typed request and response; no React | feedbackService.give({tender\_id, signal, reason}) |
+| Service | One function per API endpoint; typed request and response; no React | feedbackService.give({tender\_id, relevant, reason}) |
 | API client | fetch with credentials: 'include', base URL, timeout, maps error JSON to ApiError | lib/api-client.ts |
 
 * Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules are everything above an atom, from small ones (FormField, FeedbackButtons, StatusBadge) to large ones (TenderCard, Header, FilterBar) that use smaller molecules; the page is the only organism and the only place that calls feature hooks. A level imports only from levels below it, never above, and features never import each other's internals.
@@ -173,16 +173,16 @@ sequenceDiagram
     participant SV as service + api-client
     participant BE as Backend REST API
     FB->>H: user taps Not relevant
-    H->>TQ: mutate({ tender_id, signal, reason })
-    TQ->>TQ: onMutate: update card in cache at once
+    H->>TQ: mutate({ tender_id, relevant, reason })
+    TQ->>TQ: onMutate: show the answer under ['feedback'] at once
     TQ->>SV: feedbackService.give(input)
     SV->>BE: POST /api/v1/feedback (cookie sent)
     BE-->>SV: 201 Created or 4xx/5xx error JSON
     SV-->>TQ: data or throws ApiError(code, message)
     alt success
-        TQ->>TQ: invalidate ['recommendations']
+        TQ->>TQ: mark ['recommendations'] stale, no refetch now
     else error
-        TQ->>TQ: roll back cache from snapshot
+        TQ->>TQ: go back to the last accepted answer
     end
     TQ-->>H: isSuccess / error
     H-->>FB: toast: thanks, or error.message + retry
@@ -190,7 +190,7 @@ sequenceDiagram
 
 *Changing data. Feedback is shown at once and rolled back only if the backend refuses it.*
 
-**Writing.** When the user taps Not relevant, useGiveFeedback first changes the card in the cache so the screen updates immediately, then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale so the list reloads with the new ranking. On an error the API client throws an ApiError, the hook puts the cached card back from the snapshot it took, and the toast shows error.message from the backend with a retry button.
+**Writing.** When the user taps Not relevant, useGiveFeedback first stores the answer in the cache under \['feedback'\] so the screen updates immediately (GET /recommendations and GET /tenders/{id} do not return the user's answer), then sends POST /api/v1/feedback through feedbackService and the API client. On 201 it marks \['recommendations'\] as stale but does not reload it at once: the backend leaves out tenders marked not relevant, and the card would vanish before the user picks a reason. The new ranking comes with the next refresh (window focus, 5 minutes or coming back to the page). On an error the API client throws an ApiError, the hook puts back the last answer the backend accepted, unless a newer answer is already shown, and the toast shows error.message from the backend with a retry button.
 
 The three files, cut down to what matters:
 
@@ -216,19 +216,25 @@ export const feedbackService = {
 };
 
 // features/feedback/hooks/useGiveFeedback.ts
-export function useGiveFeedback() {
+export function useGiveFeedback({ onSuccess, onError }) {
   const qc = useQueryClient();
-  return useMutation({
+  // ['feedback'] keeps, per tender, the answer shown and the last one the backend accepted
+  const { mutate } = useMutation({
+    scope: { id: 'feedback' },                                // one request at a time, in order
     mutationFn: feedbackService.give,
-    onMutate: (input) => markCardInCache(qc, input),          // returns a snapshot
-    onError: (_err, _input, snapshot) => restoreCache(qc, snapshot),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['recommendations'] }),
+    onMutate: (input) => show(qc, input),
+    onSuccess: (_res, input) => {
+      accept(qc, input);
+      qc.invalidateQueries({ queryKey: ['recommendations'], refetchType: 'none' });
+      onSuccess?.(input);
+    },
+    onError: (error, input) => {
+      showLastAccepted(qc, input);                            // unless a newer answer is shown
+      onError?.(error, input);
+    },
   });
+  return { answerFor, giveFeedback: mutate };
 }
-
-* **Cache defaults (lib/query-client.ts):** staleTime 60 seconds, data kept 10 minutes after the last screen stops using it, refetch on window focus.
-* **Retries:** a network error or 5xx is retried twice with backoff; a 4xx is never retried, because sending the same wrong request again will not help.
-* **Errors:** a 422 puts details[].message under the matching form field; other errors show error.message in a toast; a 401 is handled once in the API client, not in every hook.
 ```
 
 ## 4. Pages
@@ -237,8 +243,8 @@ export function useGiveFeedback() {
 | :---- | :---- | :---- | :---- |
 | /login | Public | Email, then 6-digit code (LoginForm). Field errors (Zod, a 422 or OTP\_INVALID) show under the field; rate limits and OTP\_LOCKED above the form as the backend wrote them. After sign-in a new user (is\_new) goes to /onboarding, everyone else to ?next= (a path inside the app only) or /dashboard | POST /auth/otp/request, /verify |
 | /onboarding | New user | Step 1 business paragraph with examples, step 2 filters (states, value range, types; saves the profile), step 3 channels with verification, which can be skipped. The live preview of matching tenders waits for a backend endpoint (section 5, Onboarding) | PUT /me/business_profile, GET, POST /me/channels, POST /me/channels/{id}/verify |
-| /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons (Phase 5); filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
-| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, save (Phase 4), feedback (Phase 5). Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, PUT /tenders/{id}/save |
+| /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
+| /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date. Not built yet: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
 | /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
@@ -260,13 +266,13 @@ export function useGiveFeedback() {
 | :---- | :---- |
 | TenderCard (molecule) | tender, match (score, reason), feedback, onOpen, onFeedback. Shows title, organisation, location, value in lakh/crore, days left (red under 3 days), badges, FeedbackButtons. Fully keyboard accessible. |
 | FilterBar (molecule) | values, errors, onApply, onClear. State, value range and closing time; the page keeps them in the URL. |
-| FeedbackButtons (molecule) | current signal, onChange(signal, reason). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes onChange from useGiveFeedback, which updates the card at once and rolls back with a toast if the request fails. |
-| ReasonChips (molecule) | Chips: wrong work type, wrong location, value mismatch, not eligible, duplicate; optional; for location and value it offers "Update my filters". |
+| FeedbackButtons (molecule) | title, value (relevant, reason), onChange(value). Relevant / Not relevant; Not relevant opens ReasonChips. The page passes value and onChange from useGiveFeedback, which shows the answer at once and rolls back with a toast if the request fails. |
+| ReasonChips (molecule) | value, onChange(reason). Chips for the reasons of POST /feedback: wrong\_work, wrong\_area, too\_big, too\_small, other; optional. "Update my filters" for location and value waits for the settings page. |
 | BusinessDescriptionStep (molecule, a step of the onboarding page) | field, length, onUseExample. Textarea (50-1000 characters, Zod) and example paragraphs. The preview of matching tenders waits for a backend endpoint. |
 | BusinessFiltersStep (molecule, a step of the onboarding page) | field bindings, amounts. States and types as checkbox groups, optional value range. |
 | ChannelsStep (molecule, a step of the onboarding page) | channels, verifying, type. Adds a channel, then asks for the code sent to it; can be skipped. |
 | StepProgress (molecule) | steps, current. Shows which onboarding step the user is on. |
-| TenderDetail (molecule) | tender. Title, badges, key facts, summary, Worth knowing, eligibility, More details, DocumentsList, VersionTimeline, source portals; low-confidence fields get a "Verify" badge. Save and feedback props come in Phases 4 and 5. |
+| TenderDetail (molecule) | tender. Title, badges, key facts, summary, Worth knowing, eligibility, More details, DocumentsList, VersionTimeline, source portals; low-confidence fields get a "Verify" badge. The page puts FeedbackButtons under it. |
 | DocumentsList (molecule) | documents, portal name. readable and password\_supplied files get a Download link; protected, login\_required and failed files show a lock icon, a badge and the portal link instead. File size waits for size\_bytes in the API (see below). |
 | VersionTimeline (molecule) | amendments. Each amendment with its IST date and the AI change note, newest first; an empty list says so. |
 | SourceForm (molecule, admin) | Type select (website / api\_json); the settings example and help change with the type; settings must parse as a JSON object before save. Adds a source only (no edit endpoint yet). |
@@ -281,11 +287,13 @@ export function useGiveFeedback() {
 * **Preview of matching tenders:** no endpoint returns matches for a paragraph that is not saved yet. Step 1 has no preview until there is one.
 * **State codes:** the contract only shows UK and UP. The web app sends the codes in lib/states.ts (for example CG, OD, TG, DH); the backend should confirm the full list.
 * **New code for a channel:** no endpoint sends the code again. A user who lost it cannot verify that channel; the web app only lets them enter the code they have.
+* **GET /recommendations and GET /tenders/{id}:** return the user's current feedback (relevant and reason, or null), so the buttons still show it after a reload.
+* **Feedback reasons:** POST /feedback takes wrong\_area, wrong\_work, too\_big, too\_small and other; the feedback\_reason enum in the architecture document has wrong\_work\_type, wrong\_location, value\_mismatch, not\_eligible and duplicate. Keep one list. The web app follows api-contracts.md.
 * **types:** say whether an empty list is allowed, and what it means.
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
@@ -293,7 +301,7 @@ export function useGiveFeedback() {
 
 * **UI state:** Zustand for the sidebar. Dashboard filters live only in the URL, so links can be shared and there is one copy of them.
 
-**Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback updates the cached card at once \-\> ReasonChips opens \-\> feedbackService posts {tender\_id, signal, reason} \-\> on success a toast says "Thanks \- you will see fewer tenders like this" and the recommendations query is refreshed; on failure the card goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the tap without login and offers the same reasons.
+**Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback shows the answer at once and feedbackService posts {tender\_id, relevant: false} \-\> ReasonChips opens \-\> a tap on a reason posts again with the reason (the latest answer wins) \-\> on success a toast says "Thanks, you will see fewer tenders like this."; after a plain Not relevant there is no toast, because on a phone it would cover the reasons. Relevant is thanked at once. On failure the answer goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the tap without login and offers the same reasons.
 
 | Situation | What the user sees |
 | :---- | :---- |

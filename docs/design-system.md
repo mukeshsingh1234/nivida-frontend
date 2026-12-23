@@ -158,15 +158,17 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 ![Diagram](images/design-system-image1.png)
 
-An atom: one action the user can take, in four variants and two sizes. Common to the whole UI; never restyle a button inside a feature.
+An atom: one action the user can take, in five variants and two sizes. Common to the whole UI; never restyle a button inside a feature.
 
-* **Variants:** nv-btn--primary (one per view: the main action, primary-600 fill, on-primary text), nv-btn--secondary (other actions), nv-btn--ghost (Cancel, toolbar actions), nv-btn--danger (only for destructive actions such as deleting a source).
+* **Variants:** nv-btn--primary (one per view: the main action, primary-600 fill, on-primary text), nv-btn--secondary (other actions), outline (a choice such as Relevant or a reason chip: surface, border-strong, ink text), nv-btn--ghost (Cancel, toolbar actions), nv-btn--danger (only for destructive actions such as deleting a source).
 
 * **Sizes:** default 40px high; nv-btn--sm 32px inside cards, tables and filter bars.
 
 * **The consumer provides** the label (a verb first: "Save tender", not "OK"), an optional 16px icon before the label, disabled or aria-disabled, and the click handler.
 
 * **States:** hover darkens to primary-700; keyboard focus shows focus-ring; disabled uses surface-muted and ink-subtle. While a request runs, keep the width, show a Spinner in place of the icon and change the label ("Saving…"); the button is disabled meanwhile.
+
+* **Pressed:** a choice that is on or off sets aria-pressed and, while on, takes a tone: primary (primary-50 fill, primary-600 text and border), success or danger (the tone on its -bg colour).
 
 * **Don't** put two primary buttons side by side, or use the brand blue primary-500 as a fill behind normal-size text (it is 4.4:1 with white).
 
@@ -274,11 +276,13 @@ A molecule: Label \+ Input (or Checkbox group) \+ help text or error. Every form
 
 A molecule: two Buttons (Relevant / Not relevant) and, after Not relevant, the ReasonChips. It is the recommendation feedback loop on screen.
 
-* **The consumer provides** tenderId, the current signal (relevant, not\_relevant or none) and onFeedback(signal, reason?).
+* **The consumer provides** the tender title (names the group for screen readers), the current answer (relevant true or false, with an optional reason, or none) and onChange(answer).
 
-* **Behaviour:** the pressed button shows aria-pressed="true" (success or danger tone) at once (optimistic); if the request fails it goes back and a toast offers retry. Reasons are optional and one tap each.
+* **Behaviour:** the pressed button shows aria-pressed="true" (success or danger tone) at once (optimistic); if the request fails it goes back and a toast offers retry. Reasons are optional and one tap each. An answer can be changed but not taken back, so tapping the pressed button again does nothing.
 
-* **Reasons and what they mean:** wrong type of work, wrong location, value too high / low, not eligible, already knew (see Architecture Document 5.4). For location and value, the TenderCard may offer "Update my filters".
+* **ReasonChips:** "Why? (optional)" over small outline Buttons, one per reason that POST /feedback accepts: Wrong type of work (wrong\_work), Wrong location (wrong\_area), Value too high (too\_big), Value too low (too\_small), Other reason (other). The picture still shows "Not eligible" and "Already knew"; the API has no value for them, so they fall under Other reason. "Update my filters" for location and value waits for the settings page.
+
+* **Mobile:** Relevant and Not relevant share the full width.
 
 * **Don't** add a third button or a free-text box here; the dashboard keeps this to one tap.
 
@@ -464,11 +468,11 @@ A large molecule: the filters above the dashboard list.
 
 A large molecule: one recommended tender on the dashboard and in Saved. Built from atoms and smaller molecules: Badge, ScoreBar, DaysLeft, FeedbackButtons.
 
-* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets onFeedback from useGiveFeedback and passes it down.
+* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets the answer and onFeedback from useGiveFeedback and passes them down.
 
-* **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
+* **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and the save Button, then FeedbackButtons on a row of their own, so the reasons can open under them.
 
-* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended badge and whether it is saved. FeedbackButtons come in Phase 5.
+* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended badge and whether it is saved. It does not send the user's earlier answer either, so FeedbackButtons show only answers given since the app was opened.
 
 * **Saving:** a small ghost Button in the footer, "Save tender" with a bookmark icon or "Remove from saved" with a ticked one; the tender title is added for screen readers. It changes at once; if the request fails it goes back and a toast offers Retry.
 
@@ -482,7 +486,7 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 
 A large molecule: the whole tender on /tenders/[id], as GET /tenders/{id} returns it. Built from atoms and smaller molecules: Badge, DaysLeft, Link, DocumentsList, VersionTimeline.
 
-* **The consumer provides** the tender. Save and feedback buttons come later (Phases 4 and 5) as props; this molecule has no state of its own.
+* **The consumer provides** the tender. This molecule has no state of its own. The page puts FeedbackButtons under it, below "Is this tender relevant for you?"; Save waits for the API.
 
 * **Order, top to bottom:**
   1. Title (h1) and a meta line (body-sm, ink-muted): department, state, NIT number in mono.

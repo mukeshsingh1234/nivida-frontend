@@ -113,4 +113,33 @@ describe('Tender page', () => {
       await screen.findByRole('heading', { level: 1, name: tenderFixtures.tender.title }),
     ).toBeInTheDocument();
   }, 20_000);
+
+  it('sends feedback, and puts it back with Retry when it fails', async () => {
+    let fail = true;
+    const sent: unknown[] = [];
+    server.use(
+      http.post(apiUrl('/feedback'), async ({ request }) => {
+        sent.push(await request.json());
+        return fail
+          ? HttpResponse.json(errors.tenderNotFound, { status: 404 })
+          : HttpResponse.json(
+              { tender_id: 90412, relevant: true, recorded_at: '2026-12-18T07:02:11Z' },
+              { status: 201 },
+            );
+      }),
+    );
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Relevant' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(errors.tenderNotFound.error.message);
+    expect(
+      await screen.findByRole('button', { name: 'Relevant', pressed: false }),
+    ).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByText('Thanks, we will show you more tenders like this.'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Relevant', pressed: true })).toBeInTheDocument();
+    expect(sent).toEqual(Array(2).fill({ tender_id: 90412, relevant: true }));
+  });
 });

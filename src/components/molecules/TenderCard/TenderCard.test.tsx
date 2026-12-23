@@ -20,7 +20,7 @@ const now = new Date('2026-12-23T06:00:00Z');
 
 describe('TenderCard', () => {
   it('links to the tender and shows why it fits', () => {
-    render(<TenderCard onSave={vi.fn()} tender={tender} now={now} />);
+    render(<TenderCard onFeedback={vi.fn()} onSave={vi.fn()} tender={tender} now={now} />);
     expect(screen.getByRole('link', { name: tender.title })).toHaveAttribute(
       'href',
       '/tenders/90412',
@@ -36,6 +36,7 @@ describe('TenderCard', () => {
   it('shows an amended tender, a state code it does not know and missing values', () => {
     render(
       <TenderCard
+        onFeedback={vi.fn()}
         onSave={vi.fn()}
         tender={{
           ...tender,
@@ -58,6 +59,7 @@ describe('TenderCard', () => {
   it('leaves the meta line out when there is nothing in it', () => {
     render(
       <TenderCard
+        onFeedback={vi.fn()}
         onSave={vi.fn()}
         tender={{ ...tender, department: null, state: null }}
         now={now}
@@ -69,11 +71,37 @@ describe('TenderCard', () => {
   it('saves a tender and takes it out again', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const { rerender } = render(<TenderCard tender={tender} onSave={onSave} now={now} />);
+    const { rerender } = render(
+      <TenderCard tender={tender} onSave={onSave} onFeedback={vi.fn()} now={now} />,
+    );
     await user.click(screen.getByRole('button', { name: `Save tender: ${tender.title}` }));
     expect(onSave).toHaveBeenLastCalledWith(true);
-    rerender(<TenderCard tender={{ ...tender, saved: true }} onSave={onSave} now={now} />);
+    rerender(
+      <TenderCard
+        tender={{ ...tender, saved: true }}
+        onSave={onSave}
+        onFeedback={vi.fn()}
+        now={now}
+      />,
+    );
     await user.click(screen.getByRole('button', { name: `Remove from saved: ${tender.title}` }));
     expect(onSave).toHaveBeenLastCalledWith(false);
+  });
+
+  it('shows the answer and passes a new one on', async () => {
+    const user = userEvent.setup();
+    const onFeedback = vi.fn();
+    render(
+      <TenderCard
+        tender={tender}
+        onSave={vi.fn()}
+        feedback={{ relevant: false }}
+        onFeedback={onFeedback}
+        now={now}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Not relevant', pressed: true })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Relevant' }));
+    expect(onFeedback).toHaveBeenCalledWith({ relevant: true });
   });
 });

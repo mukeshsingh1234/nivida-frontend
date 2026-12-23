@@ -3,11 +3,12 @@
 import { BusinessDescriptionStep } from '@/components/molecules/BusinessDescriptionStep';
 import { BusinessFiltersStep } from '@/components/molecules/BusinessFiltersStep';
 import { ChannelsStep, type OnboardingChannel } from '@/components/molecules/ChannelsStep';
+import { FeedbackButtons } from '@/components/molecules/FeedbackButtons';
 import { StepProgress } from '@/components/molecules/StepProgress';
 
 import { Section } from './Section';
 
-/** Development-only preview of the onboarding steps (Phase 4). Nothing is saved. */
+/** Development-only preview of the onboarding steps (Phase 4) and FeedbackButtons (Phase 5). Nothing is saved. */
 
 const noop = () => {};
 const binding = (name: string) => ({ name, onChange: noop, onBlur: noop, ref: noop });
@@ -61,6 +62,15 @@ export function OnboardingPreview() {
         onBack={noop}
       />
       <ChannelsStep {...channelProps} channels={[EMAIL, WHATSAPP]} verifying={WHATSAPP} />
+      <Section title="FeedbackButtons and ReasonChips">
+        <FeedbackButtons title="No answer" onChange={noop} />
+        <FeedbackButtons title="Relevant" value={{ relevant: true }} onChange={noop} />
+        <FeedbackButtons
+          title="Not relevant"
+          value={{ relevant: false, reason: 'wrong_area' }}
+          onChange={noop}
+        />
+      </Section>
     </>
   );
 }

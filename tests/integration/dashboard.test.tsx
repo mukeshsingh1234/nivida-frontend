@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -214,5 +214,89 @@ describe('Dashboard page', () => {
       await screen.findByRole('button', { name: 'Remove from saved: Tender 1' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  /** Answers POST /feedback; `fail` decides per request. */
+  function serveFeedback(fail: () => boolean = () => false) {
+    const sent: unknown[] = [];
+    server.use(
+      http.post(apiUrl('/feedback'), async ({ request }) => {
+        const body = (await request.json()) as { tender_id: number; relevant: boolean };
+        sent.push(body);
+        return fail()
+          ? HttpResponse.json(errors.tenderNotFound, { status: 404 })
+          : HttpResponse.json(
+              {
+                tender_id: body.tender_id,
+                relevant: body.relevant,
+                recorded_at: '2026-12-18T07:02:11Z',
+              },
+              { status: 201 },
+            );
+      }),
+    );
+    return sent;
+  }
+  const card = async (title: string) =>
+    within(await screen.findByRole('group', { name: `Feedback on ${title}` }));
+
+  it('sends Not relevant, then the reason, and keeps the card on screen', async () => {
+    const sent = serveFeedback();
+    const user = renderPage();
+    const first = await card('Tender 1');
+    await user.click(first.getByRole('button', { name: 'Not relevant' }));
+    expect(first.getByRole('button', { name: 'Not relevant', pressed: true })).toBeInTheDocument();
+    await user.click(first.getByRole('button', { name: 'Wrong location' }));
+    expect(await screen.findByText('Thanks, you will see fewer tenders like this.')).toBeVisible();
+    expect(sent).toEqual([
+      { tender_id: 1, relevant: false },
+      { tender_id: 1, relevant: false, reason: 'wrong_area' },
+    ]);
+    expect(
+      first.getByRole('button', { name: 'Wrong location', pressed: true }),
+    ).toBeInTheDocument();
+    expect(requests).toHaveLength(1);
+    // Only that card changed.
+    const second = await card('Tender 2');
+    expect(second.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+  });
+
+  it('goes back to the last accepted answer when feedback fails, and can retry', async () => {
+    let failing = false;
+    serveFeedback(() => failing);
+    const user = renderPage();
+    const first = await card('Tender 1');
+    await user.click(first.getByRole('button', { name: 'Relevant' }));
+    expect(
+      await screen.findByText('Thanks, we will show you more tenders like this.'),
+    ).toBeVisible();
+    failing = true;
+    await user.click(first.getByRole('button', { name: 'Not relevant' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(errors.tenderNotFound.error.message);
+    expect(
+      await first.findByRole('button', { name: 'Relevant', pressed: true }),
+    ).toBeInTheDocument();
+    failing = false;
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await first.findByRole('button', { name: 'Not relevant', pressed: true }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps a newer answer on screen when older ones fail', async () => {
+    let calls = 0;
+    const sent = serveFeedback(() => ++calls <= 2);
+    const user = renderPage();
+    const first = await card('Tender 1');
+    // The newest answer is the same as the first: it must still not be taken for the failed one.
+    await user.click(first.getByRole('button', { name: 'Relevant' }));
+    await user.click(first.getByRole('button', { name: 'Not relevant' }));
+    await user.click(first.getByRole('button', { name: 'Relevant' }));
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(
+      await screen.findByText('Thanks, we will show you more tenders like this.'),
+    ).toBeVisible();
+    expect(first.getByRole('button', { name: 'Relevant', pressed: true })).toBeInTheDocument();
   });
 });

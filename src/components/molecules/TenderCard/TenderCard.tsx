@@ -4,6 +4,7 @@ import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
 import { DaysLeft } from '@/components/molecules/DaysLeft';
+import { FeedbackButtons, type Feedback } from '@/components/molecules/FeedbackButtons';
 import { ScoreBar } from '@/components/molecules/ScoreBar';
 import { formatINR } from '@/lib/format';
 import { INDIAN_STATES } from '@/lib/states';
@@ -26,6 +27,9 @@ export interface TenderCardProps {
   tender: TenderCardData;
   /** Saves the tender (true) or takes it out of Saved (false). */
   onSave: (saved: boolean) => void;
+  /** The user's answer; leave it out when there is none. */
+  feedback?: Feedback;
+  onFeedback: (feedback: Feedback) => void;
   /** The current time, for DaysLeft; only for tests and previews. */
   now?: Date;
 }
@@ -33,8 +37,8 @@ export interface TenderCardProps {
 const stateName = (code: string | null) =>
   INDIAN_STATES.find((state) => state.code === code)?.name ?? code;
 
-/** One recommended tender (design-system.md, TenderCard). Feedback comes in Phase 5. */
-export function TenderCard({ tender, onSave, now }: TenderCardProps) {
+/** One recommended tender (design-system.md, TenderCard). */
+export function TenderCard({ tender, onSave, feedback, onFeedback, now }: TenderCardProps) {
   const meta = [tender.department, stateName(tender.state)].filter(Boolean).join(' · ');
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm">
@@ -80,6 +84,7 @@ export function TenderCard({ tender, onSave, now }: TenderCardProps) {
           </Button>
         </span>
       </div>
+      <FeedbackButtons title={tender.title} value={feedback} onChange={onFeedback} />
     </article>
   );
 }

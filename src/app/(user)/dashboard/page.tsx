@@ -2,7 +2,7 @@
 
 import { SearchX, TriangleAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
@@ -15,6 +15,7 @@ import {
 } from '@/components/molecules/FilterBar';
 import { TenderCard } from '@/components/molecules/TenderCard';
 import { Toast } from '@/components/molecules/Toast';
+import { feedbackThanks, useGiveFeedback, type FeedbackInput } from '@/features/feedback';
 import { AMOUNT_MESSAGE, parseAmount, RANGE_MESSAGE } from '@/features/onboarding';
 import {
   filtersFromParams,
@@ -27,6 +28,12 @@ import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
 
 const errorMessage = (error: unknown) =>
   error instanceof ApiError ? error.message : CLIENT_ERROR.INTERNAL_ERROR.message;
+
+interface Notice {
+  tone: 'success' | 'danger';
+  message: string;
+  retry?: () => void;
+}
 
 function Loading() {
   return (
@@ -52,13 +59,27 @@ function DashboardScreen() {
   const query = filtersToQuery(filters);
   const [errors, setErrors] = useState<FilterBarProps['errors']>({});
   const feed = useRecommendations(filters);
-  const [failedSave, setFailedSave] = useState<{ message: string; input: SaveTenderInput }>();
+  const [notice, setNotice] = useState<Notice>();
+  const closeNotice = useCallback(() => setNotice(undefined), []);
   const saveTender = useSaveTender({
-    onError: (error, input) => setFailedSave({ message: errorMessage(error), input }),
+    onError: (error, input) =>
+      setNotice({ tone: 'danger', message: errorMessage(error), retry: () => onSave(input) }),
   });
   const onSave = (input: SaveTenderInput) => {
-    setFailedSave(undefined);
+    closeNotice();
     saveTender.mutate(input);
+  };
+  const { answerFor, giveFeedback } = useGiveFeedback({
+    onSuccess: (input) => {
+      const message = feedbackThanks(input);
+      if (message) setNotice({ tone: 'success', message });
+    },
+    onError: (error, input) =>
+      setNotice({ tone: 'danger', message: errorMessage(error), retry: () => onFeedback(input) }),
+  });
+  const onFeedback = (input: FeedbackInput) => {
+    closeNotice();
+    giveFeedback(input);
   };
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed;
 
@@ -173,6 +194,8 @@ function DashboardScreen() {
                 <TenderCard
                   tender={tender}
                   onSave={(saved) => onSave({ tenderId: tender.tender_id, saved })}
+                  feedback={answerFor(tender.tender_id)}
+                  onFeedback={(answer) => onFeedback({ tender_id: tender.tender_id, ...answer })}
                 />
               </li>
             ))}
@@ -196,12 +219,12 @@ function DashboardScreen() {
           ) : null}
         </>
       )}
-      {failedSave ? (
+      {notice ? (
         <Toast
-          tone="danger"
-          message={failedSave.message}
-          action={{ label: 'Retry', onClick: () => onSave(failedSave.input) }}
-          onDismiss={() => setFailedSave(undefined)}
+          tone={notice.tone}
+          message={notice.message}
+          action={notice.retry && { label: 'Retry', onClick: notice.retry }}
+          onDismiss={closeNotice}
         />
       ) : null}
     </div>
