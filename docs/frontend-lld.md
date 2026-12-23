@@ -28,7 +28,9 @@ nivida-frontend/
 │   │   ├── (public)/
 │   │   │   ├── page.tsx                  # landing page
 │   │   │   ├── login/page.tsx            # email -> OTP
-│   │   │   └── f/[token]/page.tsx        # one-tap feedback from email: thank you + reason
+│   │   │   └── (links)/                  # opened from an alert email; layout.tsx: noindex, no referrer
+│   │   │       ├── f/[token]/page.tsx    # one-tap feedback
+│   │   │       └── u/[token]/page.tsx    # unsubscribe
 │   │   ├── (user)/                       # signed-in area, guarded
 │   │   │   ├── layout.tsx                # header, sidebar, session check (organism level, like a page)
 │   │   │   ├── onboarding/page.tsx       # 3-step wizard
@@ -52,7 +54,7 @@ nivida-frontend/
 │   │                                     # shared/table.ts: table classes shared by the admin tables
 │   ├── features/                         # logic only, no UI
 │   │   ├── auth/   onboarding/   recommendations/   tenders/
-│   │   └── feedback/   admin/
+│   │   └── feedback/   admin/   email-links/
 │   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
@@ -250,8 +252,8 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | /saved | User | Saved tenders sorted by closing date. Not built yet: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
 | /settings | User | Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Links to /settings/profile | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset |
 | /settings/profile | User | Edit the business paragraph and filters in one form, and name and mobile number in another. A 404 on the business profile is read as "none yet" and shows an empty form with examples. Each form is mounted once its data is there, so a refetch never overwrites what is typed | GET, PUT /me/business\_profile, GET, PATCH /me |
-| /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
-| /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then a confirmation with a link to Settings | GET, POST /u/{token} |
+| /f/\[token\] | Public (signed link) | "Save my answer" records the tap from an alert, then shows the backend message and a link to the tender. The answer is not sent on load, because mail scanners open every link in an email. Reason chips wait for the API: api-contracts.md has no reason on POST /f/{token} and no body for GET /f/{token} | POST /f/{token} |
+| /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then the backend message with a link to Settings. When the channel is off already, only "stop all alerts" is offered | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
 | /admin/sources/\[id\]/runs | Admin | Collection runs with bot-detection status and errors (RunsTable), newest first, 20 at a time with Load more | GET /admin/sources/{id}/runs, GET /admin/sources (for the name) |
 | /admin/dlq | Admin | Failed events and alerts; replay one or all | /admin/dlq |
@@ -297,11 +299,12 @@ export function useGiveFeedback({ onSuccess, onError }) {
 * **GET /recommendations and GET /tenders/{id}:** return the user's current feedback (relevant and reason, or null), so the buttons still show it after a reload.
 * **Feedback reasons:** POST /feedback takes wrong\_area, wrong\_work, too\_big, too\_small and other; the feedback\_reason enum in the architecture document has wrong\_work\_type, wrong\_location, value\_mismatch, not\_eligible and duplicate. Keep one list. The web app follows api-contracts.md.
 * **GET /me/business\_profile:** say what it answers when no profile is saved yet. The web app reads 404 as "none yet".
+* **GET and POST /f/{token}:** give the body of GET (at least the tender title and the answer, so the page can name them) and accept an optional reason on POST, as the backend LLD plans.
 * **types:** say whether an empty list is allowed, and what it means.
 
 ## 6. State, Data Flow and Feedback
 
-* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
+* **Server state** lives only in TanStack Query. Keys: \['me'\], \['recommendations', filters\], \['tender', id\], \['feedback'\] (answers given since the app was opened), \['business\_profile'\], \['unsubscribe', token\], \['channels'\], \['admin','sources'\], \['admin','runs', sourceId\]. Recommendations refresh on window focus and every 5 minutes, page by page, never the whole list (fixes the old dashboard that loaded every tender).
 
 * **Session:** HttpOnly cookie set by the backend; the frontend never stores tokens. useSession() reads /me under \['me'\]; middleware.ts redirects signed-out users and non-admins. It runs on /onboarding, /dashboard, /tenders, /saved, /settings and /admin: with no nv\_session cookie, or an expired one, it sends the user to /login?next=<the page>; on /admin a role other than admin goes to /dashboard. The frontend has no JWT secret, so middleware only reads role and exp from the token payload to decide the redirect; the backend still verifies the signature on every request (401 / 403).
 
@@ -309,7 +312,7 @@ export function useGiveFeedback({ onSuccess, onError }) {
 
 * **UI state:** Zustand for the sidebar. Dashboard filters live only in the URL, so links can be shared and there is one copy of them.
 
-**Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback shows the answer at once and feedbackService posts {tender\_id, relevant: false} \-\> ReasonChips opens \-\> a tap on a reason posts again with the reason (the latest answer wins) \-\> on success a toast says "Thanks, you will see fewer tenders like this."; after a plain Not relevant there is no toast, because on a phone it would cover the reasons. Relevant is thanked at once. On failure the answer goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the tap without login and offers the same reasons.
+**Feedback flow in the app.** User taps Not relevant \-\> useGiveFeedback shows the answer at once and feedbackService posts {tender\_id, relevant: false} \-\> ReasonChips opens \-\> a tap on a reason posts again with the reason (the latest answer wins) \-\> on success a toast says "Thanks, you will see fewer tenders like this."; after a plain Not relevant there is no toast, because on a phone it would cover the reasons. Relevant is thanked at once. On failure the answer goes back and an error toast offers retry. From an email the user lands on /f/\[token\], which records the answer without login after one more tap; the reasons wait for the API.
 
 | Situation | What the user sees |
 | :---- | :---- |
