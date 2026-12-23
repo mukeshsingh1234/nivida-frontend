@@ -1,4 +1,5 @@
 export { useAddChannel, useChannels, useVerifyChannel } from './hooks/useChannels';
+export { useRemoveChannel, useSetChannelsEnabled } from './hooks/useChannelSettings';
 export { useSaveBusinessProfile } from './hooks/useSaveBusinessProfile';
 export { onboardingKeys } from './keys';
 export {

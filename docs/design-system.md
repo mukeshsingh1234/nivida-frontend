@@ -196,7 +196,17 @@ An atom: a native checkbox with its label, used for multi-select filters (states
 
 * **Look:** 18px box, border-strong border, primary-600 fill and on-primary tick when checked, focus-ring on keyboard focus.
 
-* **Don't** use a checkbox for a single on/off setting that applies at once; use a switch in that case (not in this system yet).
+* **Don't** use a checkbox for a single on/off setting that applies at once; use a Switch in that case.
+
+### Switch
+
+An atom: a single on/off setting that applies at once, such as alerts on one channel.
+
+* **The consumer provides** label (for screen readers: "Alerts on WhatsApp, +919876543210"), checked and onChange(checked).
+
+* **Look:** a space-10 by space-6 track with radius-full and an 18px round thumb. On: primary-600 fill, thumb at the right. Off: surface-muted with a border-strong border, thumb at the left. The word On or Off stands next to it, so colour never carries the state alone.
+
+* **Don't** use it in a form that is saved with a button; use a Checkbox there.
 
 ### Badge
 
@@ -415,6 +425,26 @@ A large molecule: step 3 of /onboarding, where alerts are sent.
 * **Leaving:** with no verified channel, a ghost "Skip for now" and a line that says no alerts are sent without one; with one, a primary "Go to dashboard" ("Send code" is then secondary, so there is one primary button).
 
 * **Look of all three steps:** a surface card with border, radius-lg, shadow-sm, an h2, one sentence in ink-muted, and any other error in the danger banner of LoginForm.
+
+### ChannelForms
+
+Two small molecules shared by ChannelsStep and Settings: AddChannelForm (type and address, "Send code") and VerifyChannelForm (the 6-digit code, "Verify", "Cancel"). They look as described in ChannelsStep.
+
+### ChannelList
+
+A large molecule: the alert channels in Settings.
+
+* **The consumer provides** the channels, onToggle, onEnterCode, onRemove and which channel's "Remove" question is open.
+
+* **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
+
+### ConfirmAction
+
+A small molecule: asks once more, in place, before something that can't be undone (removing a channel, clearing learned preferences).
+
+* **The consumer provides** label, question, confirmLabel, open, onOpenChange, onConfirm and busy. A subject is added to the label for screen readers when several look the same.
+
+* **Look:** a small ghost Button; when open, the question in body-sm, then a small danger Button that repeats the action ("Remove channel", not "Yes") and a ghost "Cancel", which gives the focus back to the first button.
 
 ### SourcesTable
 

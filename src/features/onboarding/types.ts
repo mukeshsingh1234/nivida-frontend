@@ -47,6 +47,12 @@ export interface AddChannelResult {
   enabled: boolean;
 }
 
+/** PATCH /me/channels/{id} */
+export interface SetChannelEnabledInput {
+  id: number;
+  enabled: boolean;
+}
+
 /** POST /me/channels/{id}/verify */
 export interface VerifyChannelResult {
   id: number;

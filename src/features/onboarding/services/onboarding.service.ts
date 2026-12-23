@@ -6,10 +6,11 @@ import type {
   BusinessProfile,
   BusinessProfileInput,
   Channel,
+  SetChannelEnabledInput,
   VerifyChannelResult,
 } from '../types';
 
-/** One function per endpoint /onboarding uses (nivida-backend/docs/api-contracts.md). */
+/** One function per endpoint of the business profile and the alert channels (nivida-backend/docs/api-contracts.md). */
 export const onboardingService = {
   saveProfile: (input: BusinessProfileInput) =>
     api<BusinessProfile>('/me/business_profile', { method: 'PUT', body: JSON.stringify(input) }),
@@ -24,4 +25,9 @@ export const onboardingService = {
       method: 'POST',
       body: JSON.stringify({ code }),
     }),
+
+  setChannelEnabled: ({ id, enabled }: SetChannelEnabledInput) =>
+    api<Channel>(`/me/channels/${id}`, { method: 'PATCH', body: JSON.stringify({ enabled }) }),
+
+  removeChannel: (id: number) => api<void>(`/me/channels/${id}`, { method: 'DELETE' }),
 };

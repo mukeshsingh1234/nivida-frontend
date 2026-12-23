@@ -35,7 +35,7 @@ nivida-frontend/
 │   │   │   ├── dashboard/page.tsx        # recommended tenders
 │   │   │   ├── tenders/[id]/page.tsx     # tender detail
 │   │   │   ├── saved/page.tsx            # saved tenders
-│   │   │   └── settings/                 # profile/, channels/, preferences/
+│   │   │   └── settings/page.tsx         # alert channels, learned preferences
 │   │   ├── (admin)/                      # layout.tsx: Header + session check, size-content-wide column
 │   │   │   └── admin/                    # sources/, sources/[id]/runs/ (Phase 2); dlq/, metrics/ (Phase 6)
 │   │   ├── layout.tsx   error.tsx   not-found.tsx
@@ -51,13 +51,14 @@ nivida-frontend/
 │   │                                     # shared/table.ts: table classes shared by the admin tables
 │   ├── features/                         # logic only, no UI
 │   │   ├── auth/   onboarding/   recommendations/   tenders/
-│   │   └── feedback/   settings/   admin/
+│   │   └── feedback/   admin/
 │   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
 │   │           (tenders: useTender, key ['tender', id])
 │   │           (recommendations: useRecommendations, useSaveTender; filters.ts reads and writes the URL filters)
-│   │           (onboarding: useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel)
+│   │           (onboarding: useSaveBusinessProfile, useChannels, useAddChannel, useVerifyChannel,
+│   │            useSetChannelsEnabled, useRemoveChannel; /settings uses the channel hooks too)
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
 │   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
@@ -246,7 +247,7 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | /dashboard | User | Ranked tenders with score bar, match reason, closing countdown, badges (new, amended, documents locked), feedback buttons; filters kept in the URL; infinite scroll (20 at a time) with a Load more button; save or remove a tender | GET /recommendations, PUT, DELETE /tenders/{id}/save, POST /feedback |
 | /tenders/\[id\] | User | AI summary and fields, "Worth knowing" (notable points with page number), "More details" (other facts), low-confidence fields marked "Verify", eligibility, dates, documents (locked badge and portal link), version timeline with change notes, feedback buttons; save waits for the API. Loading shows Skeleton blocks; TENDER\_NOT\_FOUND shows an EmptyState "Tender not found" with a link to the dashboard; other errors offer "Try again" | GET /tenders/{id}, POST /feedback, PUT /tenders/{id}/save |
 | /saved | User | Saved tenders sorted by closing date. Not built yet: api-contracts.md has no saved filter on GET /recommendations, and GET /tenders/{id} does not say whether a tender is saved, so the tender page has no Save button either | GET /recommendations?saved=true |
-| /settings/\* | User | Edit business paragraph and filters, manage channels with an on / off switch per channel and "Stop all alerts", reset learned preferences | /me, /me/business_profile, /me/channels (GET, PATCH), /me/feedback/reset |
+| /settings | User | One page. Alerts: channels with an on / off switch each, add and verify, remove (asks once more), "Stop all alerts" (one PATCH per channel that is on; the list is loaded again after it, so a partial failure shows the real state). Learned preferences: reset (asks once more). Not built yet: editing the business paragraph and filters, name and phone | GET, POST /me/channels, PATCH, DELETE /me/channels/{id}, POST /me/channels/{id}/verify, POST /me/feedback/reset; later /me, /me/business_profile |
 | /f/\[token\] | Public (signed link) | Confirms the tap from an email alert; for Not relevant offers reason chips; link to open the tender | GET, POST /f/{token} |
 | /u/\[token\] | Public (signed link) | Unsubscribe page from an alert email: shows the channel, two buttons (stop this channel, stop all alerts), then a confirmation with a link to Settings | GET, POST /u/{token} |
 | /admin/sources | Admin | Source list with health status (SourcesTable), add a source (SourceForm), pause and resume. Editing a source waits for an edit endpoint in the backend: PATCH /admin/sources/{id} only changes status today | GET, POST /admin/sources, PATCH /admin/sources/{id} |
@@ -271,6 +272,8 @@ export function useGiveFeedback({ onSuccess, onError }) {
 | BusinessDescriptionStep (molecule, a step of the onboarding page) | field, length, onUseExample. Textarea (50-1000 characters, Zod) and example paragraphs. The preview of matching tenders waits for a backend endpoint. |
 | BusinessFiltersStep (molecule, a step of the onboarding page) | field bindings, amounts. States and types as checkbox groups, optional value range. |
 | ChannelsStep (molecule, a step of the onboarding page) | channels, verifying, type. Adds a channel, then asks for the code sent to it; can be skipped. |
+| ChannelList (molecule) | channels, onToggle, onEnterCode, onRemove. A Switch per verified channel, "Enter code" for the others, Remove with a second tap. |
+| ConfirmAction (molecule) | label, question, confirmLabel, open, onOpenChange, onConfirm. Asks once more before something that can't be undone. |
 | StepProgress (molecule) | steps, current. Shows which onboarding step the user is on. |
 | TenderDetail (molecule) | tender. Title, badges, key facts, summary, Worth knowing, eligibility, More details, DocumentsList, VersionTimeline, source portals; low-confidence fields get a "Verify" badge. The page puts FeedbackButtons under it. |
 | DocumentsList (molecule) | documents, portal name. readable and password\_supplied files get a Download link; protected, login\_required and failed files show a lock icon, a badge and the portal link instead. File size waits for size\_bytes in the API (see below). |

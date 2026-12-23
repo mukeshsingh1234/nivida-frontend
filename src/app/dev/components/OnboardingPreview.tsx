@@ -2,6 +2,7 @@
 
 import { BusinessDescriptionStep } from '@/components/molecules/BusinessDescriptionStep';
 import { BusinessFiltersStep } from '@/components/molecules/BusinessFiltersStep';
+import { ChannelList } from '@/components/molecules/ChannelList';
 import { ChannelsStep, type OnboardingChannel } from '@/components/molecules/ChannelsStep';
 import { FeedbackButtons } from '@/components/molecules/FeedbackButtons';
 import { StepProgress } from '@/components/molecules/StepProgress';
@@ -62,6 +63,20 @@ export function OnboardingPreview() {
         onBack={noop}
       />
       <ChannelsStep {...channelProps} channels={[EMAIL, WHATSAPP]} verifying={WHATSAPP} />
+      <Section title="ChannelList, Switch and ConfirmAction">
+        <ChannelList
+          channels={[
+            { ...EMAIL, enabled: true },
+            { ...EMAIL, id: 30, address: 'office@sharmabuilders.in', enabled: false },
+            { ...WHATSAPP, enabled: false },
+          ]}
+          onToggle={noop}
+          onEnterCode={noop}
+          removingId={30}
+          onRemovingChange={noop}
+          onRemove={noop}
+        />
+      </Section>
       <Section title="FeedbackButtons and ReasonChips">
         <FeedbackButtons title="No answer" onChange={noop} />
         <FeedbackButtons title="Relevant" value={{ relevant: true }} onChange={noop} />
