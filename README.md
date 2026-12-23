@@ -48,4 +48,4 @@ See `.env.example`.
 
 ## Status
 
-Phase 1 — Foundation, in progress: project setup done (tooling, design tokens, API client, query client, format helpers, CI). Next: atoms and molecules.
+Phase 3 — Processing + AI, in progress: the tender detail page is built against the API contract; its e2e test waits for the backend. Phases 1 and 2 are approved. See [docs/reviews](docs/reviews).

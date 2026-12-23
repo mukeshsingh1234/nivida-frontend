@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 
 import { apiUrl } from './api';
-import { adminFixtures, authFixtures, errors } from './fixtures';
+import { adminFixtures, authFixtures, errors, tenderFixtures } from './fixtures';
 
 /**
  * Default MSW handlers shared by all unit and integration tests.
@@ -47,6 +47,11 @@ export const handlers: HttpHandler[] = [
       next_run_at: status === 'paused' ? null : adminFixtures.uktenders.next_run_at,
     });
   }),
+  http.get(apiUrl('/tenders/:id'), ({ params }) =>
+    Number(params.id) === tenderFixtures.tender.id
+      ? HttpResponse.json(tenderFixtures.tender)
+      : HttpResponse.json(errors.tenderNotFound, { status: 404 }),
+  ),
   http.get(apiUrl('/admin/sources/:id/runs'), ({ params }) => {
     if (Number(params.id) !== adminFixtures.uktenders.id) {
       return HttpResponse.json(errors.notFound, { status: 404 });

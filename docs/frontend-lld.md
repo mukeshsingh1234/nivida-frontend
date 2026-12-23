@@ -55,6 +55,7 @@ nivida-frontend/
 │   │       └── each feature: hooks/  services/  schemas.ts  types.ts  keys.ts  __tests__/
 │   │           (auth also: next-path.ts for ?next=, route-guard.ts used by middleware.ts)
 │   │           (admin: useSources, useCreateSource, useSetSourceStatus, useSourceRuns)
+│   │           (tenders: useTender, key ['tender', id])
 │   ├── styles/tokens.css                 # design tokens: colours (#2f80ad), type, spacing
 │   ├── lib/
 │   │   ├── api-client.ts                 # fetch wrapper: base URL, cookies, error mapping
