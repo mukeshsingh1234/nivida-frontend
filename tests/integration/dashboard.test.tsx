@@ -8,7 +8,7 @@ import type { Recommendation } from '@/features/recommendations';
 import { QueryProvider } from '@/lib/QueryProvider';
 
 import { apiUrl } from '../mocks/api';
-import { errorBody } from '../mocks/fixtures';
+import { errorBody, errors } from '../mocks/fixtures';
 import { server } from '../mocks/server';
 
 const replace = vi.fn();
@@ -177,5 +177,42 @@ describe('Dashboard page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('cursor is not valid.');
     expect(screen.getByRole('link', { name: 'Tender 1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Load more tenders' })).toBeEnabled();
+  });
+
+  it('saves a tender at once, and removes it again', async () => {
+    const sent: string[] = [];
+    server.use(
+      http.all(apiUrl('/tenders/:id/save'), ({ request, params }) => {
+        sent.push(`${request.method} ${String(params.id)}`);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Save tender: Tender 1' }));
+    await user.click(await screen.findByRole('button', { name: 'Remove from saved: Tender 1' }));
+    expect(await screen.findByRole('button', { name: 'Save tender: Tender 1' })).toBeEnabled();
+    await waitFor(() => expect(sent).toEqual(['PUT 1', 'DELETE 1']));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('puts the card back when saving fails, and can retry', async () => {
+    let fail = true;
+    server.use(
+      http.put(apiUrl('/tenders/:id/save'), () =>
+        fail
+          ? HttpResponse.json(errors.tenderNotFound, { status: 404 })
+          : new HttpResponse(null, { status: 204 }),
+      ),
+    );
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Save tender: Tender 1' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(errors.tenderNotFound.error.message);
+    expect(screen.getByRole('button', { name: 'Save tender: Tender 1' })).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByRole('button', { name: 'Remove from saved: Tender 1' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

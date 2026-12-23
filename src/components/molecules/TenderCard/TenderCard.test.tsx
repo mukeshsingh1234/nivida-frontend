@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TenderCard, type TenderCardData } from '.';
 
@@ -13,12 +14,13 @@ const tender: TenderCardData = {
   status: 'open',
   score: 0.87,
   reasons: ['road work', 'Dehradun district'],
+  saved: false,
 };
 const now = new Date('2026-12-23T06:00:00Z');
 
 describe('TenderCard', () => {
   it('links to the tender and shows why it fits', () => {
-    render(<TenderCard tender={tender} now={now} />);
+    render(<TenderCard onSave={vi.fn()} tender={tender} now={now} />);
     expect(screen.getByRole('link', { name: tender.title })).toHaveAttribute(
       'href',
       '/tenders/90412',
@@ -34,6 +36,7 @@ describe('TenderCard', () => {
   it('shows an amended tender, a state code it does not know and missing values', () => {
     render(
       <TenderCard
+        onSave={vi.fn()}
         tender={{
           ...tender,
           status: 'amended',
@@ -53,7 +56,24 @@ describe('TenderCard', () => {
   });
 
   it('leaves the meta line out when there is nothing in it', () => {
-    render(<TenderCard tender={{ ...tender, department: null, state: null }} now={now} />);
+    render(
+      <TenderCard
+        onSave={vi.fn()}
+        tender={{ ...tender, department: null, state: null }}
+        now={now}
+      />,
+    );
     expect(screen.queryByText(/·/)).not.toBeInTheDocument();
+  });
+
+  it('saves a tender and takes it out again', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const { rerender } = render(<TenderCard tender={tender} onSave={onSave} now={now} />);
+    await user.click(screen.getByRole('button', { name: `Save tender: ${tender.title}` }));
+    expect(onSave).toHaveBeenLastCalledWith(true);
+    rerender(<TenderCard tender={{ ...tender, saved: true }} onSave={onSave} now={now} />);
+    await user.click(screen.getByRole('button', { name: `Remove from saved: ${tender.title}` }));
+    expect(onSave).toHaveBeenLastCalledWith(false);
   });
 });

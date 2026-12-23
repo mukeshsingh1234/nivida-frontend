@@ -468,7 +468,9 @@ A large molecule: one recommended tender on the dashboard and in Saved. Built fr
 
 * **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
 
-* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons and the Amended badge. FeedbackButtons come in Phase 5.
+* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended badge and whether it is saved. FeedbackButtons come in Phase 5.
+
+* **Saving:** a small ghost Button in the footer, "Save tender" with a bookmark icon or "Remove from saved" with a ticked one; the tender title is added for screen readers. It changes at once; if the request fails it goes back and a toast offers Retry.
 
 * **Badges shown:** New (first 24 hours), Amended (with the latest change note on the tender page), Documents locked, Cancelled, work type. At most four; drop work type first.
 

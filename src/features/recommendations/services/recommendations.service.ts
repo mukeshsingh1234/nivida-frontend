@@ -5,7 +5,7 @@ import type { RecommendationFilters, RecommendationsPage } from '../types';
 
 export const PAGE_SIZE = 20;
 
-/** GET /recommendations (nivida-backend/docs/api-contracts.md). */
+/** GET /recommendations and PUT, DELETE /tenders/{id}/save (nivida-backend/docs/api-contracts.md). */
 export const recommendationsService = {
   list: (filters: RecommendationFilters, cursor?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams(filtersToQuery(filters));
@@ -13,4 +13,8 @@ export const recommendationsService = {
     if (cursor) params.set('cursor', cursor);
     return api<RecommendationsPage>(`/recommendations?${params.toString()}`, { signal });
   },
+
+  save: (tenderId: number) => api<void>(`/tenders/${tenderId}/save`, { method: 'PUT' }),
+
+  unsave: (tenderId: number) => api<void>(`/tenders/${tenderId}/save`, { method: 'DELETE' }),
 };

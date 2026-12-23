@@ -1,6 +1,7 @@
-import { History } from 'lucide-react';
+import { Bookmark, BookmarkCheck, History } from 'lucide-react';
 
 import { Badge } from '@/components/atoms/Badge';
+import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
 import { DaysLeft } from '@/components/molecules/DaysLeft';
 import { ScoreBar } from '@/components/molecules/ScoreBar';
@@ -18,10 +19,13 @@ export interface TenderCardData {
   status: 'open' | 'amended';
   score: number;
   reasons: string[];
+  saved: boolean;
 }
 
 export interface TenderCardProps {
   tender: TenderCardData;
+  /** Saves the tender (true) or takes it out of Saved (false). */
+  onSave: (saved: boolean) => void;
   /** The current time, for DaysLeft; only for tests and previews. */
   now?: Date;
 }
@@ -30,7 +34,7 @@ const stateName = (code: string | null) =>
   INDIAN_STATES.find((state) => state.code === code)?.name ?? code;
 
 /** One recommended tender (design-system.md, TenderCard). Feedback comes in Phase 5. */
-export function TenderCard({ tender, now }: TenderCardProps) {
+export function TenderCard({ tender, onSave, now }: TenderCardProps) {
   const meta = [tender.department, stateName(tender.state)].filter(Boolean).join(' · ');
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm">
@@ -64,6 +68,17 @@ export function TenderCard({ tender, now }: TenderCardProps) {
         ) : (
           <span className="text-body-sm text-ink-muted">Closing date not stated</span>
         )}
+        <span className="md:ml-auto">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={tender.saved ? BookmarkCheck : Bookmark}
+            onClick={() => onSave(!tender.saved)}
+          >
+            {tender.saved ? 'Remove from saved' : 'Save tender'}
+            <span className="sr-only">: {tender.title}</span>
+          </Button>
+        </span>
       </div>
     </article>
   );

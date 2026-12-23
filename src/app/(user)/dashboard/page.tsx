@@ -14,8 +14,15 @@ import {
   type FilterBarValues,
 } from '@/components/molecules/FilterBar';
 import { TenderCard } from '@/components/molecules/TenderCard';
+import { Toast } from '@/components/molecules/Toast';
 import { AMOUNT_MESSAGE, parseAmount, RANGE_MESSAGE } from '@/features/onboarding';
-import { filtersFromParams, filtersToQuery, useRecommendations } from '@/features/recommendations';
+import {
+  filtersFromParams,
+  filtersToQuery,
+  useRecommendations,
+  useSaveTender,
+  type SaveTenderInput,
+} from '@/features/recommendations';
 import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
 
 const errorMessage = (error: unknown) =>
@@ -45,6 +52,14 @@ function DashboardScreen() {
   const query = filtersToQuery(filters);
   const [errors, setErrors] = useState<FilterBarProps['errors']>({});
   const feed = useRecommendations(filters);
+  const [failedSave, setFailedSave] = useState<{ message: string; input: SaveTenderInput }>();
+  const saveTender = useSaveTender({
+    onError: (error, input) => setFailedSave({ message: errorMessage(error), input }),
+  });
+  const onSave = (input: SaveTenderInput) => {
+    setFailedSave(undefined);
+    saveTender.mutate(input);
+  };
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed;
 
   // Loads the next page when the end of the list comes near; the button does the same.
@@ -155,7 +170,10 @@ function DashboardScreen() {
           <ul aria-label="Recommended tenders" className="flex flex-col gap-4">
             {tenders.map((tender) => (
               <li key={tender.tender_id}>
-                <TenderCard tender={tender} />
+                <TenderCard
+                  tender={tender}
+                  onSave={(saved) => onSave({ tenderId: tender.tender_id, saved })}
+                />
               </li>
             ))}
           </ul>
@@ -178,6 +196,14 @@ function DashboardScreen() {
           ) : null}
         </>
       )}
+      {failedSave ? (
+        <Toast
+          tone="danger"
+          message={failedSave.message}
+          action={{ label: 'Retry', onClick: () => onSave(failedSave.input) }}
+          onDismiss={() => setFailedSave(undefined)}
+        />
+      ) : null}
     </div>
   );
 }
