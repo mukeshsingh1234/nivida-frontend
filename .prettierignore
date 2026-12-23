@@ -8,3 +8,4 @@ package-lock.json
 src/lib/api-types.ts
 docs
 CLAUDE.md
+README.md
