@@ -146,7 +146,7 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 * **Atoms** (Button, Input, Checkbox, Badge, Spinner) are common to the whole UI. Use them as they are; never restyle an atom inside a feature. A new need becomes a new variant here first.
 
-* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar, StatusBadge, EmptyState, Toast) group a few atoms for one job. Large ones (TenderCard, Header, LoginForm, SourceForm, SourcesTable, RunsTable; later FilterBar, OnboardingWizard steps, TenderDetail, DocumentsList, VersionTimeline) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
+* **Molecules** are everything between an atom and a page. Small ones (FormField, FeedbackButtons, DaysLeft, ScoreBar, StatusBadge, EmptyState, Toast) group a few atoms for one job. Large ones (TenderCard, Header, LoginForm, SourceForm, SourcesTable, RunsTable, TenderDetail, DocumentsList, VersionTimeline; later FilterBar, OnboardingWizard steps) are whole sections of a screen built from atoms and smaller molecules. All molecules only take props.
 
 * **The page is the only organism.** It calls the hooks for data, passes data and callbacks to molecules, and places them in a layout. It adds no styling of its own beyond layout.
 
@@ -158,15 +158,17 @@ The UI is built with atomic design. A level uses only the levels below it.
 
 ![Diagram](images/design-system-image1.png)
 
-An atom: one action the user can take, in four variants and two sizes. Common to the whole UI; never restyle a button inside a feature.
+An atom: one action the user can take, in five variants and two sizes. Common to the whole UI; never restyle a button inside a feature.
 
-* **Variants:** nv-btn--primary (one per view: the main action, primary-600 fill, on-primary text), nv-btn--secondary (other actions), nv-btn--ghost (Cancel, toolbar actions), nv-btn--danger (only for destructive actions such as deleting a source).
+* **Variants:** nv-btn--primary (one per view: the main action, primary-600 fill, on-primary text), nv-btn--secondary (other actions), outline (a choice such as Relevant or a reason chip: surface, border-strong, ink text), nv-btn--ghost (Cancel, toolbar actions), nv-btn--danger (only for destructive actions such as deleting a source).
 
 * **Sizes:** default 40px high; nv-btn--sm 32px inside cards, tables and filter bars.
 
 * **The consumer provides** the label (a verb first: "Save tender", not "OK"), an optional 16px icon before the label, disabled or aria-disabled, and the click handler.
 
 * **States:** hover darkens to primary-700; keyboard focus shows focus-ring; disabled uses surface-muted and ink-subtle. While a request runs, keep the width, show a Spinner in place of the icon and change the label ("Saving…"); the button is disabled meanwhile.
+
+* **Pressed:** a choice that is on or off sets aria-pressed and, while on, takes a tone: primary (primary-50 fill, primary-600 text and border), success or danger (the tone on its -bg colour).
 
 * **Don't** put two primary buttons side by side, or use the brand blue primary-500 as a fill behind normal-size text (it is 4.4:1 with white).
 
@@ -194,7 +196,17 @@ An atom: a native checkbox with its label, used for multi-select filters (states
 
 * **Look:** 18px box, border-strong border, primary-600 fill and on-primary tick when checked, focus-ring on keyboard focus.
 
-* **Don't** use a checkbox for a single on/off setting that applies at once; use a switch in that case (not in this system yet).
+* **Don't** use a checkbox for a single on/off setting that applies at once; use a Switch in that case.
+
+### Switch
+
+An atom: a single on/off setting that applies at once, such as alerts on one channel.
+
+* **The consumer provides** label (for screen readers: "Alerts on WhatsApp, +919876543210"), checked and onChange(checked).
+
+* **Look:** a space-10 by space-6 track with radius-full and an 18px round thumb. On: primary-600 fill, thumb at the right. Off: surface-muted with a border-strong border, thumb at the left. The word On or Off stands next to it, so colour never carries the state alone.
+
+* **Don't** use it in a form that is saved with a button; use a Checkbox there.
 
 ### Badge
 
@@ -274,11 +286,13 @@ A molecule: Label \+ Input (or Checkbox group) \+ help text or error. Every form
 
 A molecule: two Buttons (Relevant / Not relevant) and, after Not relevant, the ReasonChips. It is the recommendation feedback loop on screen.
 
-* **The consumer provides** tenderId, the current signal (relevant, not\_relevant or none) and onFeedback(signal, reason?).
+* **The consumer provides** the tender title (names the group for screen readers), the current answer (relevant true or false, with an optional reason, or none) and onChange(answer).
 
-* **Behaviour:** the pressed button shows aria-pressed="true" (success or danger tone) at once (optimistic); if the request fails it goes back and a toast offers retry. Reasons are optional and one tap each.
+* **Behaviour:** the pressed button shows aria-pressed="true" (success or danger tone) at once (optimistic); if the request fails it goes back and a toast offers retry. Reasons are optional and one tap each. An answer can be changed but not taken back, so tapping the pressed button again does nothing.
 
-* **Reasons and what they mean:** wrong type of work, wrong location, value too high / low, not eligible, already knew (see Architecture Document 5.4). For location and value, the TenderCard may offer "Update my filters".
+* **ReasonChips:** "Why? (optional)" over small outline Buttons, one per reason that POST /feedback accepts: Wrong type of work (wrong\_work), Wrong location (wrong\_area), Value too high (too\_big), Value too low (too\_small), Other reason (other). The picture still shows "Not eligible" and "Already knew"; the API has no value for them, so they fall under Other reason. "Update my filters" for location and value waits for the settings page.
+
+* **Mobile:** Relevant and Not relevant share the full width.
 
 * **Don't** add a third button or a free-text box here; the dashboard keeps this to one tap.
 
@@ -372,6 +386,74 @@ A large molecule: the sign-in card of /login. The wordmark, the h1 "Sign in", th
 
 * **Look:** surface card with border, shadow-sm and radius-lg, at most max-w-sm wide, padding space-4 on mobile and space-5 on desktop, centred on the canvas.
 
+### StepProgress
+
+A small molecule: where the user is in a short wizard, above the step on /onboarding.
+
+* **The consumer provides** the step names in order and the index of the current one.
+
+* **Look:** "Step 2 of 3" in body-sm ink-muted, then the names in a numbered row in label; the current one primary-600 with aria-current="step", a finished one with a check in place of its number and "(done)" for screen readers. The names are not links: the steps have their own Back button.
+
+### BusinessDescriptionStep
+
+A large molecule: step 1 of /onboarding, the business in the user's own words.
+
+* **Fields:** "Your business", a Textarea of 6 rows. The help shows the limits and the count: "50 to 1000 characters. You have written 12."
+
+* **Examples:** three small secondary buttons (Civil contractor, IT supplier, Manpower services). A tap fills the box and the user edits it.
+
+* **The consumer provides** the input binding, the length, the errors, onUseExample and onSubmit. Primary button "Continue"; nothing is sent to the backend until step 2.
+
+### BusinessFiltersStep
+
+A large molecule: step 2 of /onboarding, the hard filters for matching.
+
+* **Fields:** States (a Checkbox for each of the 36 states and union territories; one column on mobile, three from md up), Minimum and Maximum tender value (Rs, optional; the help repeats a typed amount as "Rs 10 lakh"), Types (Tenders, Grants, Auctions, Requests for proposal).
+
+* **The consumer provides** the input bindings (one binding for all the boxes of a group), the errors, the two amounts as numbers, submitting, onSubmit and onBack. Primary "Save and continue" ("Saving…"), ghost "Back".
+
+### BusinessFields and BusinessProfileForm
+
+BusinessFields holds the fields of the two steps above, DescriptionField and FilterFields, so onboarding and settings look the same. BusinessProfileForm puts both in one card, "Your business", with a primary "Save business" ("Saving…"). The examples show only while no profile is saved, because a tap would replace the user's own text.
+
+### AccountForm
+
+A large molecule in settings: Name and Mobile number, both optional, with a secondary "Save account". The sign-in email stands in the intro as text, because the API can't change it. An empty box clears the field.
+
+### ChannelsStep
+
+A large molecule: step 3 of /onboarding, where alerts are sent.
+
+* **Channel list:** type, address and a Badge, Verified (success) or Not verified (warning) with a small secondary "Enter code" that opens the code form again. Left out when empty.
+
+* **Add form:** "Send alerts on" (WhatsApp or Email) and the address, whose label, keyboard and help follow the type; button "Send code".
+
+* **Code form**, in place of the add form after a code was sent: "6-digit code" with help that names the address; primary "Verify", ghost "Cancel".
+
+* **Leaving:** with no verified channel, a ghost "Skip for now" and a line that says no alerts are sent without one; with one, a primary "Go to dashboard" ("Send code" is then secondary, so there is one primary button).
+
+* **Look of all three steps:** a surface card with border, radius-lg, shadow-sm, an h2, one sentence in ink-muted, and any other error in the danger banner of LoginForm.
+
+### ChannelForms
+
+Two small molecules shared by ChannelsStep and Settings: AddChannelForm (type and address, "Send code") and VerifyChannelForm (the 6-digit code, "Verify", "Cancel"). They look as described in ChannelsStep.
+
+### ChannelList
+
+A large molecule: the alert channels in Settings.
+
+* **The consumer provides** the channels, onToggle, onEnterCode, onRemove and which channel's "Remove" question is open.
+
+* **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
+
+### ConfirmAction
+
+A small molecule: asks once more, in place, before something that can't be undone (removing a channel, clearing learned preferences).
+
+* **The consumer provides** label, question, confirmLabel, open, onOpenChange, onConfirm and busy. A subject is added to the label for screen readers when several look the same.
+
+* **Look:** a small ghost Button; when open, the question in body-sm, then a small danger Button that repeats the action ("Remove channel", not "Yes") and a ghost "Cancel", which gives the focus back to the first button.
+
 ### SourcesTable
 
 A large molecule (admin): the portal sources on /admin/sources with their health.
@@ -408,21 +490,86 @@ A large molecule (admin): the collection runs of one source, newest first, on /a
 
 * **Look and loading:** the same table look as SourcesTable. Under the table a secondary "Load more runs" button while there are more pages ("Loading…" while it runs).
 
+### FilterBar
+
+A large molecule: the filters above the dashboard list.
+
+* **Fields (each in a FormField):** State (Select, "All my states" first), Minimum and Maximum value (Rs), Closing (Any time, in 3, 7, 14 or 30 days). Four columns from md up, one on mobile.
+
+* **The consumer provides** the filters in use as text, the errors, onApply(values) and onClear. Nothing changes until "Apply filters" (small, secondary); a ghost "Clear filters" shows only while a filter is set.
+
+* **Look:** a surface card with border, radius-lg, shadow-sm and space-4 padding.
+
 ### TenderCard
 
 ![Diagram](images/design-system-image11.png)
 
 A large molecule: one recommended tender on the dashboard and in Saved. Built from atoms and smaller molecules: Badge, ScoreBar, DaysLeft, FeedbackButtons.
 
-* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets onFeedback from useGiveFeedback and passes it down.
+* **The consumer provides** tender (title, organisation, district, external ID, value, closing date, status, documents status, work type), match (score, one-line reason) onOpen and onFeedback; the page gets the answer and onFeedback from useGiveFeedback and passes them down.
 
-* **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and FeedbackButtons.
+* **Layout:** title (h3, links to the tender page) and meta line (body-sm, ink-muted; ID in mono); ScoreBar top right; badges; the match reason starting "Why it fits:"; footer with value (Rs, lakh/crore, tabular figures), DaysLeft and the save Button, then FeedbackButtons on a row of their own, so the reasons can open under them.
+
+* **What the API sends today:** GET /recommendations has no district, external ID, documents status, work type or first-seen time, so the card shows title, department, state, value, closing date, score, reasons, the Amended badge and whether it is saved. It does not send the user's earlier answer either, so FeedbackButtons show only answers given since the app was opened.
+
+* **Saving:** a small ghost Button in the footer, "Save tender" with a bookmark icon or "Remove from saved" with a ticked one; the tender title is added for screen readers. It changes at once; if the request fails it goes back and a toast offers Retry.
 
 * **Badges shown:** New (first 24 hours), Amended (with the latest change note on the tender page), Documents locked, Cancelled, work type. At most four; drop work type first.
 
 * **Mobile (under 600px):** ScoreBar moves under the title; FeedbackButtons fill the footer width.
 
 * **Don't** show the AI summary here (it belongs on the tender page) or add a coloured left border.
+
+### TenderDetail
+
+A large molecule: the whole tender on /tenders/[id], as GET /tenders/{id} returns it. Built from atoms and smaller molecules: Badge, DaysLeft, Link, DocumentsList, VersionTimeline.
+
+* **The consumer provides** the tender. This molecule has no state of its own. The page puts FeedbackButtons under it, below "Is this tender relevant for you?"; Save waits for the API.
+
+* **Order, top to bottom:**
+  1. Title (h1) and a meta line (body-sm, ink-muted): department, state, NIT number in mono.
+  2. Badges: Amended (warning, when there are amendments), Documents locked (locked, when a document is password protected or login-only), and the status when it is not open: Cancelled (danger), Closed or Awarded (neutral).
+  3. Key facts in a grid of label (label, ink-muted) over value (body, ink, tabular figures): Value and EMD (Rs, lakh/crore), Tender fee (Rs, exact), Closes (IST date and time, with DaysLeft under it), Bid opening (IST date and time), Published (IST date), Completion period ("180 days"). A missing value shows "Not stated" in ink-muted. Two columns on mobile, three from md up.
+  4. "Summary": the AI summary in body.
+  5. "Worth knowing": the notable points, each a title (body, 600) with its detail (body-sm) and "Page 4" (caption, ink-muted). Left out when the list is empty.
+  6. "Eligibility": a bulleted list. Left out when empty.
+  7. "More details": the other facts as a two-column list of label and value, with the page in caption. Left out when empty.
+  8. "Documents": DocumentsList.
+  9. "Changes": VersionTimeline.
+  10. "Published on": the source portals, each a Link to the tender on that portal (opens in a new tab).
+
+* **Low-confidence fields** (those in low\_confidence\_fields): the value gets a neutral Badge "Verify" with a help icon, and one note above the key facts says "Fields marked Verify were read by AI with less certainty. Check them in the documents." The note shows only when at least one field is marked. The badge is a word, so colour never carries the meaning.
+
+* **Look:** sections are h2 with space-6 between them, inside the size-content (960px) column. Key facts sit in a surface card with border, radius-lg and shadow-sm.
+
+* **Don't** show the match score here (it belongs to the dashboard) or hide a section's heading when it has content.
+
+### DocumentsList
+
+A large molecule: the files of a tender and whether the user can open them.
+
+* **The consumer provides** the documents (name, url, protection) and the portal name.
+
+* **Each row:** a file icon, the name, and what the user can do, by protection:
+  * readable, password\_supplied: a Link "Download" to the file.
+  * protected: a lock icon, a locked Badge "Password protected" and a Link "Open on portal".
+  * login\_required: a lock icon, a locked Badge "Login needed" and a Link "Open on portal".
+  * failed: a lock icon, a neutral Badge "Couldn't open" and a Link "Open on portal".
+  The portal link opens in a new tab; its label names the file for screen readers ("Open NIT.pdf on portal").
+
+* **File size** is not shown yet: the API does not send it. It is shown after the API adds size\_bytes (see frontend-lld.md, section 4).
+
+* **Look:** a list on surface with border and radius-lg, rows divided by border with space-3 padding; the name in body and the action on the right, under the name on mobile. Empty: "No documents were published with this tender." in body-sm ink-muted.
+
+### VersionTimeline
+
+A large molecule: what changed in a tender since it was first published.
+
+* **The consumer provides** the amendments (at, change).
+
+* **Each entry**, newest first: the IST date and time (body-sm, 600) and the AI change note (body). Entries sit on a vertical line in the border colour with a small warning-coloured dot for each change; the list is an ordered list with the newest first.
+
+* **Empty:** "No changes since it was published." in body-sm ink-muted.
 
 # 6. States and interaction
 

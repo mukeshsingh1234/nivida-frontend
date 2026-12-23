@@ -29,6 +29,12 @@ export interface OtpVerifyResult {
   is_new: boolean;
 }
 
+/** PATCH /me; null clears a field. */
+export interface UpdateMeInput {
+  name: string | null;
+  phone: string | null;
+}
+
 /** GET /me */
 export interface Me {
   id: number;

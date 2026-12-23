@@ -2,16 +2,29 @@
 
 import { FileSearch, TriangleAlert } from 'lucide-react';
 import { useParams } from 'next/navigation';
+import { useCallback, useState } from 'react';
 
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
 import { Skeleton } from '@/components/atoms/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState';
+import { FeedbackButtons } from '@/components/molecules/FeedbackButtons';
 import { TenderDetail } from '@/components/molecules/TenderDetail';
+import { Toast } from '@/components/molecules/Toast';
+import { feedbackThanks, useGiveFeedback, type FeedbackInput } from '@/features/feedback';
 import { isTenderId, useTender } from '@/features/tenders';
 import { ApiError, CLIENT_ERROR } from '@/lib/api-client';
 
 const NOT_FOUND = "This tender doesn't exist or was removed.";
+
+interface Notice {
+  tone: 'success' | 'danger';
+  message: string;
+  retry?: () => void;
+}
+
+const errorMessage = (error: unknown) =>
+  error instanceof ApiError ? error.message : CLIENT_ERROR.INTERNAL_ERROR.message;
 
 function Loading() {
   return (
@@ -32,7 +45,7 @@ function Loading() {
   );
 }
 
-/** Tender detail (frontend-lld.md, section 4). Save and feedback come in Phases 4 and 5. */
+/** Tender detail (frontend-lld.md, section 4). Save waits for the API. */
 export default function TenderPage() {
   const params = useParams<{ id: string }>();
   const tenderId = Number(params.id);
@@ -40,6 +53,25 @@ export default function TenderPage() {
   const tender = useTender(tenderId);
   const error = tender.error;
   const notFound = !validId || (error instanceof ApiError && error.status === 404);
+
+  const [notice, setNotice] = useState<Notice>();
+  const closeNotice = useCallback(() => setNotice(undefined), []);
+  const { answerFor, giveFeedback } = useGiveFeedback({
+    onSuccess: (input) => {
+      const message = feedbackThanks(input);
+      if (message) setNotice({ tone: 'success', message });
+    },
+    onError: (failure, input) =>
+      setNotice({
+        tone: 'danger',
+        message: errorMessage(failure),
+        retry: () => onFeedback(input),
+      }),
+  });
+  const onFeedback = (input: FeedbackInput) => {
+    closeNotice();
+    giveFeedback(input);
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-6">
@@ -62,13 +94,31 @@ export default function TenderPage() {
             </Button>
           }
         >
-          {error instanceof ApiError ? error.message : CLIENT_ERROR.INTERNAL_ERROR.message}
+          {errorMessage(error)}
         </EmptyState>
       ) : tender.data ? (
-        <TenderDetail tender={tender.data} />
+        <>
+          <TenderDetail tender={tender.data} />
+          <section className="flex flex-col gap-3 border-t border-border pt-6">
+            <h2 className="text-h2 text-ink">Is this tender relevant for you?</h2>
+            <FeedbackButtons
+              title={tender.data.title}
+              value={answerFor(tenderId)}
+              onChange={(answer) => onFeedback({ tender_id: tenderId, ...answer })}
+            />
+          </section>
+        </>
       ) : (
         <Loading />
       )}
+      {notice ? (
+        <Toast
+          tone={notice.tone}
+          message={notice.message}
+          action={notice.retry && { label: 'Retry', onClick: notice.retry }}
+          onDismiss={closeNotice}
+        />
+      ) : null}
     </div>
   );
 }
