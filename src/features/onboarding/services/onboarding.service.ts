@@ -1,0 +1,27 @@
+import { api } from '@/lib/api-client';
+
+import type {
+  AddChannelInput,
+  AddChannelResult,
+  BusinessProfile,
+  BusinessProfileInput,
+  Channel,
+  VerifyChannelResult,
+} from '../types';
+
+/** One function per endpoint /onboarding uses (nivida-backend/docs/api-contracts.md). */
+export const onboardingService = {
+  saveProfile: (input: BusinessProfileInput) =>
+    api<BusinessProfile>('/me/business_profile', { method: 'PUT', body: JSON.stringify(input) }),
+
+  listChannels: (signal?: AbortSignal) => api<{ items: Channel[] }>('/me/channels', { signal }),
+
+  addChannel: (input: AddChannelInput) =>
+    api<AddChannelResult>('/me/channels', { method: 'POST', body: JSON.stringify(input) }),
+
+  verifyChannel: ({ id, code }: { id: number; code: string }) =>
+    api<VerifyChannelResult>(`/me/channels/${id}/verify`, {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+};
