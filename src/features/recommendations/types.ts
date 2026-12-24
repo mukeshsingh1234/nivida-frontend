@@ -1,30 +1,10 @@
-/** GET /recommendations, written by hand from nivida-backend/docs/api-contracts.md. */
-export interface Recommendation {
-  tender_id: number;
-  title: string;
-  department: string | null;
-  state: string | null;
-  value: number | null;
-  closing_at: string | null;
-  /** Open or amended in the feed; a saved tender can have any status. */
-  status: 'received' | 'open' | 'amended' | 'closed' | 'cancelled' | 'awarded' | 'failed';
-  /** 0 to 1, best first. */
-  score: number;
-  reasons: string[];
-  /** A document of the tender can only be opened on the portal. */
-  documents_locked: boolean;
-  saved: boolean;
-  /** The user's latest answer, or null. */
-  feedback: {
-    relevant: boolean;
-    reason: 'wrong_area' | 'wrong_work' | 'too_big' | 'too_small' | 'other' | null;
-  } | null;
-}
+import type { components } from '@/lib/api-types';
 
-export interface RecommendationsPage {
-  items: Recommendation[];
-  next_cursor: string | null;
-}
+type Schemas = components['schemas'];
+
+/** GET /recommendations, generated from the backend OpenAPI document (npm run gen:api). */
+export type Recommendation = Schemas['Recommendation'];
+export type RecommendationsPage = Schemas['RecommendationsPage'];
 
 /** The filters of the query, with the names the API uses. */
 export interface RecommendationFilters {

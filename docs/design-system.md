@@ -486,7 +486,7 @@ A large molecule (admin): the portal sources on /admin/sources with their health
 
 * **The consumer provides** the sources (as GET /admin/sources returns them), loading, the id of a source whose status is changing, and onToggleStatus(source).
 
-* **Columns:** Source (name as a Link to its runs page, base URL under it in body-sm ink-muted), Type ("Website" or "JSON API"), Schedule (the cron in mono, with "UTC" in caption), Status (StatusBadge source), Last run (StatusBadge run, with "41 found, 6 new" in body-sm and tabular figures), Last success and Next run (IST date and time, or "Never" / "Paused" in ink-muted), and an action: a small secondary "Pause" or "Resume" button that shows a Spinner while the request runs.
+* **Columns:** Source (name as a Link to its runs page, base URL under it in body-sm ink-muted), Type ("Website", "JSON API", "RSS" or "Browser"), Schedule (the cron in mono, with "UTC" in caption), Status (StatusBadge source), Last run (StatusBadge run, with "41 found, 6 new" in body-sm and tabular figures), Last success and Next run (IST date and time, or "Never" / "Paused" in ink-muted), and an action: a small secondary "Pause" or "Resume" button that shows a Spinner while the request runs.
 
 * **Look:** a table on surface with border, radius-lg and shadow-sm; header row surface-muted with label ink-muted; cells body-sm with space-3 padding; rows divided by border. Headers, dates, URLs and types stay on one line; on narrow screens the table scrolls sideways inside its card, never the page.
 

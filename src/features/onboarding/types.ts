@@ -1,61 +1,16 @@
-/**
- * Business profile and channel shapes, written by hand from nivida-backend/docs/api-contracts.md
- * (Accounts) until lib/api-types.ts is generated from the backend OpenAPI file.
- */
+import type { components } from '@/lib/api-types';
 
-export type OpportunityType = 'tender' | 'grant' | 'auction' | 'rfp';
+type Schemas = components['schemas'];
 
-/** PUT /me/business_profile */
-export interface BusinessProfileInput {
-  description: string;
-  states: string[];
-  min_value?: number;
-  max_value?: number;
-  types: OpportunityType[];
-}
+/** Business profile and channel shapes, generated from the backend OpenAPI document (npm run gen:api). */
+export type OpportunityType = Schemas['OpportunityType'];
+export type BusinessProfileInput = Schemas['BusinessProfileInput'];
+export type BusinessProfile = Schemas['BusinessProfile'];
+export type ChannelType = Schemas['ChannelType'];
+export type Channel = Schemas['Channel'];
+export type AddChannelInput = Schemas['AddChannelInput'];
+export type AddChannelResult = Schemas['ChannelAdded'];
+export type VerifyChannelResult = Schemas['ChannelVerified'];
 
-export interface BusinessProfile {
-  description: string;
-  states: string[];
-  min_value: number | null;
-  max_value: number | null;
-  types: OpportunityType[];
-  updated_at: string;
-}
-
-export type ChannelType = 'whatsapp' | 'email';
-
-/** One item of GET /me/channels */
-export interface Channel {
-  id: number;
-  type: ChannelType;
-  address: string;
-  verified: boolean;
-  enabled: boolean;
-}
-
-/** POST /me/channels */
-export interface AddChannelInput {
-  type: ChannelType;
-  address: string;
-}
-
-export interface AddChannelResult {
-  id: number;
-  type: ChannelType;
-  verified: boolean;
-  enabled: boolean;
-}
-
-/** PATCH /me/channels/{id} */
-export interface SetChannelEnabledInput {
-  id: number;
-  enabled: boolean;
-}
-
-/** POST /me/channels/{id}/verify */
-export interface VerifyChannelResult {
-  id: number;
-  verified: boolean;
-  enabled: boolean;
-}
+/** PATCH /me/channels/{id}: the id goes in the path. */
+export type SetChannelEnabledInput = Schemas['UpdateChannelInput'] & { id: number };
