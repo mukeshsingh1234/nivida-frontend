@@ -42,7 +42,6 @@ The browser tests put their own tenders in the database. The app has not been us
 ## What is left
 
 - **WhatsApp:** only email can be added as an alert channel, because the backend has no WhatsApp provider yet.
-- **Changes of a tender:** the tender page can show them, but the backend does not record changes of open tenders yet.
 - **API types:** the backend has no OpenAPI document yet, so `npm run gen:api` cannot be used and types are written by hand.
 - **Deployment:** the app runs only on a developer machine.
 - **Package warnings:** `npm audit` reports 1 high (postcss) and 1 moderate (next). The fix is a move to Next.js 16, which needs its own tested change.
