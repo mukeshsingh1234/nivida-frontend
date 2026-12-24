@@ -5,7 +5,7 @@ import { PublicCard } from '@/components/molecules/PublicCard';
 
 export const metadata: Metadata = { title: 'Page not found | Nivida' };
 
-/** Any address that has no page. "/" is right for everyone: middleware.ts sends signed-in users on. */
+/** Any address that has no page. "/" is right for everyone: proxy.ts sends signed-in users on. */
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">

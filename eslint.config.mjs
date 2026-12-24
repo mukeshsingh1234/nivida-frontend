@@ -2,11 +2,11 @@ import { readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FlatCompat } from '@eslint/eslintrc';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTypescript from 'eslint-config-next/typescript';
 import prettier from 'eslint-config-prettier';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({ baseDirectory: root });
 
 /** Every folder in src/features: each may not import another one's internals. */
 const features = (() => {
@@ -91,7 +91,8 @@ const config = [
       'src/lib/api-types.ts',
     ],
   },
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...nextVitals,
+  ...nextTypescript,
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
@@ -144,7 +145,7 @@ const config = [
   {
     files: [
       'src/app/**/{page,layout,error,not-found,loading,template,default,global-error}.tsx',
-      'src/middleware.ts',
+      'src/proxy.ts',
       '*.config.{ts,mjs,js}',
     ],
     rules: { 'import/no-default-export': 'off' },

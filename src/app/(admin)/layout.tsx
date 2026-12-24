@@ -9,7 +9,7 @@ import { AdminNav } from '@/components/molecules/AdminNav';
 /**
  * Admin area (frontend-lld.md, section 2): the Header and the session check, like the
  * signed-in layout, with the wider content column for tables (size-content-wide).
- * middleware.ts has already sent non-admins to /dashboard; the backend answers them 403.
+ * proxy.ts has already sent non-admins to /dashboard; the backend answers them 403.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();

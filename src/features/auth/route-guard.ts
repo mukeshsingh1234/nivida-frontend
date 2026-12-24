@@ -41,7 +41,7 @@ function under(pathname: string, prefix: string): boolean {
 }
 
 /**
- * Where middleware.ts sends a request, or undefined to let it through:
+ * Where proxy.ts sends a request, or undefined to let it through:
  * no valid session -> /login?next=<the page>, non-admin on /admin -> /dashboard,
  * a signed-in user on the landing page -> /dashboard.
  */

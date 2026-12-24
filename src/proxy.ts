@@ -7,7 +7,7 @@ import { guardRedirect, SESSION_COOKIE } from '@/features/auth';
  * /login?next=<the page>, a non-admin on /admin and a signed-in user on / go to /dashboard. The backend still checks
  * the session on every request; this only saves a round trip and a flash of the wrong page.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const target = guardRedirect(
     pathname,

@@ -35,7 +35,7 @@ Do not invent pages, API fields or design values that are not in the docs. If on
 
 ## Stack
 
-- Next.js 15 (App Router), React 19, TypeScript (strict)
+- Next.js 16 (App Router), React 19, TypeScript (strict)
 - Tailwind CSS driven by the design tokens in `src/styles/tokens.css`
 - TanStack Query for all server data
 - React Hook Form + Zod for forms
@@ -80,7 +80,7 @@ src/features/<name>/     hooks/, services/, schemas.ts, types.ts, __tests__/   (
 src/lib/                 api-client.ts, api-types.ts, query-client.ts, format.ts
 src/styles/tokens.css    design tokens
 src/store/ui-store.ts    Zustand
-src/middleware.ts        redirects for signed-out users and non-admins
+src/proxy.ts        redirects for signed-out users and non-admins
 tests/e2e/, tests/mocks/ Playwright specs, MSW handlers
 ```
 

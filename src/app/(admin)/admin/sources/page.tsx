@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Inbox, Plus, TriangleAlert } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/atoms/Button';
 import { EmptyState } from '@/components/molecules/EmptyState';
@@ -46,6 +46,7 @@ export default function SourcesPage() {
     resolver: zodResolver(sourceFormSchema),
     defaultValues: SOURCE_FORM_DEFAULTS,
   });
+  const type = useWatch({ control: form.control, name: 'type' });
   const backend = splitApiError(createSource.error, FIELDS, { SOURCE_NAME_TAKEN: 'name' });
   const fieldErrors = Object.fromEntries(
     FIELDS.map((field) => [
@@ -114,7 +115,7 @@ export default function SourcesPage() {
           }}
           errors={fieldErrors}
           formError={backend.formError}
-          type={form.watch('type')}
+          type={type}
           submitting={createSource.isPending}
           onSubmit={onSubmit}
           onCancel={closeForm}
