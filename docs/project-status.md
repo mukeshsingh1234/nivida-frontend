@@ -23,10 +23,10 @@ Nivida shows a business the government tenders that fit it. The user describes t
 
 ## How it is built
 
-- **Technology:** Next.js 15, React 19, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, zod.
+- **Technology:** Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, zod.
 - **Layers:** page, hook, service, API client. `src/components` has only UI, `src/features` only logic.
 - **Design system:** colours, type and spacing come from `src/styles/tokens.css`; components are atoms and molecules.
-- **Session:** an httpOnly cookie set by the backend. The middleware protects the signed-in and admin pages.
+- **Session:** an httpOnly cookie set by the backend. `src/proxy.ts` protects the signed-in and admin pages.
 
 Details: [frontend-lld.md](frontend-lld.md) and [design-system.md](design-system.md).
 
@@ -43,7 +43,6 @@ The browser tests put their own tenders in the database. The app has not been us
 
 - **WhatsApp:** only email can be added as an alert channel, because the backend has no WhatsApp provider yet.
 - **Deployment:** the app runs only on a developer machine.
-- **Package warnings:** `npm audit` reports 1 high (postcss) and 1 moderate (next). The fix is a move to Next.js 16, which needs its own tested change.
 - **Review:** the pages of the later phases still need the review that Phases 1 and 2 had ([reviews](reviews)).
 
 A new database has no tenders, so the dashboard is empty until the backend has an active source and an AI key.

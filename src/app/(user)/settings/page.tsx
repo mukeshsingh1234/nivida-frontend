@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
@@ -52,6 +52,7 @@ export default function SettingsPage() {
     resolver: zodResolver(channelSchema),
     defaultValues: { type: 'email', address: '' },
   });
+  const channelType = useWatch({ control: channelForm.control, name: 'type' });
   const codeForm = useForm<CodeStepValues>({
     resolver: zodResolver(codeStepSchema),
     defaultValues: { code: '' },
@@ -205,7 +206,7 @@ export default function SettingsPage() {
             ) : (
               <AddChannelForm
                 key="add"
-                type={channelForm.watch('type')}
+                type={channelType}
                 typeField={channelForm.register('type')}
                 addressField={channelForm.register('address')}
                 errors={{

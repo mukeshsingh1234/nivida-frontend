@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TriangleAlert } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/atoms/Button';
 import { Link } from '@/components/atoms/Link';
@@ -48,13 +48,17 @@ function BusinessSection({
   onSaved: (message: string) => void;
 }) {
   const save = useSaveBusinessProfile();
-  const { register, handleSubmit, watch, setValue, formState } = useForm<
+  const { register, handleSubmit, control, setValue, formState } = useForm<
     BusinessProfileValues,
     unknown,
     BusinessProfileOutput
   >({
     resolver: zodResolver(businessProfileSchema),
     defaultValues: profile ? toProfileValues(profile) : BUSINESS_PROFILE_DEFAULTS,
+  });
+  const [description, minValue, maxValue] = useWatch({
+    control,
+    name: ['description', 'min_value', 'max_value'],
   });
   const backend = splitApiError(save.error, PROFILE_FIELDS);
   const errorOf = (field: (typeof PROFILE_FIELDS)[number]) =>
@@ -64,7 +68,7 @@ function BusinessSection({
     <BusinessProfileForm
       description={{
         field: register('description'),
-        length: watch('description').trim().length,
+        length: description.trim().length,
         error: errorOf('description'),
         // Examples only help with an empty box: they would replace a saved paragraph.
         onUseExample: profile
@@ -84,8 +88,8 @@ function BusinessSection({
           min_value: errorOf('min_value'),
           max_value: errorOf('max_value'),
         },
-        minValue: parseAmount(watch('min_value')),
-        maxValue: parseAmount(watch('max_value')),
+        minValue: parseAmount(minValue),
+        maxValue: parseAmount(maxValue),
       }}
       formError={backend.formError}
       submitting={save.isPending}

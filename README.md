@@ -2,7 +2,7 @@
 
 Web app for **Nivida**, a tender alert platform: users describe their business, see government tenders ranked for them, open and save tenders, and give feedback that improves their recommendations. Admins manage the portal sources.
 
-Built with Next.js 15, React 19, TypeScript, Tailwind CSS and TanStack Query. It talks to the separate [nivida-backend](https://github.com/mukeshsingh1234/nivida-backend) repo through its REST API.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS and TanStack Query. It talks to the separate [nivida-backend](https://github.com/mukeshsingh1234/nivida-backend) repo through its REST API.
 
 ## About Nivida
 
@@ -73,7 +73,7 @@ src/
                     (hooks, services, schemas, types; logic only)
   lib/              api-client, api-types (generated), query-client, format (INR, IST, days left)
   styles/tokens.css design tokens
-  middleware.ts     sends signed-out users to /login and non-admins away from /admin
+  proxy.ts     sends signed-out users to /login and non-admins away from /admin
 tests/              e2e/ (Playwright + axe), integration/, mocks/ (MSW)
 docs/               design documents
 ```

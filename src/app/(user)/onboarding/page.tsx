@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { BusinessDescriptionStep } from '@/components/molecules/BusinessDescriptionStep';
 import { BusinessFiltersStep } from '@/components/molecules/BusinessFiltersStep';
@@ -45,10 +45,15 @@ export default function OnboardingPage() {
     resolver: zodResolver(businessProfileSchema),
     defaultValues: BUSINESS_PROFILE_DEFAULTS,
   });
+  const [description, minValue, maxValue] = useWatch({
+    control: profileForm.control,
+    name: ['description', 'min_value', 'max_value'],
+  });
   const channelForm = useForm<ChannelValues, unknown, ChannelOutput>({
     resolver: zodResolver(channelSchema),
     defaultValues: { type: 'email', address: '' },
   });
+  const channelType = useWatch({ control: channelForm.control, name: 'type' });
   const codeForm = useForm<CodeStepValues>({
     resolver: zodResolver(codeStepSchema),
     defaultValues: { code: '' },
@@ -108,8 +113,6 @@ export default function OnboardingPage() {
     verifyChannel.mutate({ id: verifying.id, code }, { onSuccess: () => setVerifying(undefined) });
   });
 
-  const amount = (field: 'min_value' | 'max_value') => parseAmount(profileForm.watch(field));
-
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-6">
       <h1 className="text-h1 text-ink">Set up your alerts</h1>
@@ -118,7 +121,7 @@ export default function OnboardingPage() {
         {step === 0 ? (
           <BusinessDescriptionStep
             field={profileForm.register('description')}
-            length={profileForm.watch('description').trim().length}
+            length={description.trim().length}
             error={profileErrors.description?.message ?? profileBackend.fieldErrors.description}
             onUseExample={(text) =>
               profileForm.setValue('description', text, { shouldDirty: true, shouldValidate: true })
@@ -143,8 +146,8 @@ export default function OnboardingPage() {
               max_value: profileErrors.max_value?.message ?? profileBackend.fieldErrors.max_value,
             }}
             formError={profileBackend.formError}
-            minValue={amount('min_value')}
-            maxValue={amount('max_value')}
+            minValue={parseAmount(minValue)}
+            maxValue={parseAmount(maxValue)}
             submitting={saveProfile.isPending}
             onSubmit={onSubmitFilters}
             onBack={() => {
@@ -156,7 +159,7 @@ export default function OnboardingPage() {
           <ChannelsStep
             channels={channels.data?.items ?? []}
             verifying={verifying}
-            type={channelForm.watch('type')}
+            type={channelType}
             typeField={channelForm.register('type')}
             addressField={channelForm.register('address')}
             codeField={codeForm.register('code')}

@@ -25,7 +25,7 @@ const STEPS = [
   },
 ];
 
-/** Landing page (frontend-lld.md, section 4). Static; middleware.ts sends signed-in users on. */
+/** Landing page (frontend-lld.md, section 4). Static; proxy.ts sends signed-in users on. */
 export default function LandingPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-content flex-col px-6 md:px-8">
