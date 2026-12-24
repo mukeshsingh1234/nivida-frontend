@@ -19,8 +19,24 @@ let sent: string[];
 beforeEach(() => {
   sent = [];
   channels = [
-    { id: 31, type: 'email', address: EMAIL, verified: true, enabled: true },
-    { id: 32, type: 'whatsapp', address: PHONE, verified: true, enabled: true },
+    {
+      id: 31,
+      type: 'email',
+      address: EMAIL,
+      verified: true,
+      enabled: true,
+      unsubscribed_at: null,
+      unsubscribed_via: null,
+    },
+    {
+      id: 32,
+      type: 'whatsapp',
+      address: PHONE,
+      verified: true,
+      enabled: true,
+      unsubscribed_at: null,
+      unsubscribed_via: null,
+    },
   ];
   server.use(
     http.get(apiUrl('/me/channels'), () => HttpResponse.json({ items: channels })),
@@ -42,7 +58,18 @@ beforeEach(() => {
           status: 409,
         });
       }
-      channels = [...channels, { id: 33, type, address, verified: false, enabled: false }];
+      channels = [
+        ...channels,
+        {
+          id: 33,
+          type,
+          address,
+          verified: false,
+          enabled: false,
+          unsubscribed_at: null,
+          unsubscribed_via: null,
+        },
+      ];
       return HttpResponse.json({ id: 33, type, verified: false, enabled: false }, { status: 201 });
     }),
     http.post(apiUrl('/me/channels/:id/verify'), ({ params }) => {

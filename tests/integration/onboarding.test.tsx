@@ -37,7 +37,15 @@ beforeEach(() => {
           status: 409,
         });
       }
-      const channel = { id: 32, type, address, verified: false, enabled: false };
+      const channel = {
+        id: 32,
+        type,
+        address,
+        verified: false,
+        enabled: false,
+        unsubscribed_at: null,
+        unsubscribed_via: null,
+      };
       channels = [...channels, channel];
       return HttpResponse.json({ id: 32, type, verified: false, enabled: false }, { status: 201 });
     }),
@@ -176,7 +184,15 @@ describe('Onboarding page', { timeout: 20_000 }, () => {
 
   it('refuses a channel added twice, and can enter the code of the first one later', async () => {
     channels = [
-      { id: 32, type: 'whatsapp', address: '+919876543210', verified: false, enabled: false },
+      {
+        id: 32,
+        type: 'whatsapp',
+        address: '+919876543210',
+        verified: false,
+        enabled: false,
+        unsubscribed_at: null,
+        unsubscribed_via: null,
+      },
     ];
     const user = renderPage();
     await toChannels(user);

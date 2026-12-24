@@ -11,7 +11,7 @@ import { TABLE_CARD, TD, TH, TR } from '../shared/table';
 export interface SourceRow {
   id: number;
   name: string;
-  type: 'website' | 'api_json';
+  type: 'website' | 'api_json' | 'rss' | 'browser';
   base_url: string;
   schedule: string;
   status: SourceStatus;
@@ -30,6 +30,8 @@ export interface SourcesTableProps {
 
 export const SOURCE_TYPE_LABEL: Record<SourceRow['type'], string> = {
   website: 'Website',
+  rss: 'RSS',
+  browser: 'Browser',
   api_json: 'JSON API',
 };
 

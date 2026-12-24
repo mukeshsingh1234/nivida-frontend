@@ -1,5 +1,10 @@
-/** POST /feedback, written by hand from nivida-backend/docs/api-contracts.md. */
-export type FeedbackReason = 'wrong_area' | 'wrong_work' | 'too_big' | 'too_small' | 'other';
+import type { components } from '@/lib/api-types';
+
+type Schemas = components['schemas'];
+
+/** POST /feedback, generated from the backend OpenAPI document (npm run gen:api). */
+export type FeedbackReason = Schemas['FeedbackReason'];
+export type FeedbackResult = Schemas['FeedbackResult'];
 
 /** The user's answer on one tender. */
 export interface FeedbackAnswer {
@@ -8,12 +13,4 @@ export interface FeedbackAnswer {
   reason?: FeedbackReason;
 }
 
-export interface FeedbackInput extends FeedbackAnswer {
-  tender_id: number;
-}
-
-export interface FeedbackResult {
-  tender_id: number;
-  relevant: boolean;
-  recorded_at: string;
-}
+export type FeedbackInput = FeedbackAnswer & Pick<Schemas['FeedbackInput'], 'tender_id'>;

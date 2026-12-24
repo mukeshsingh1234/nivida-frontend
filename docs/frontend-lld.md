@@ -121,7 +121,7 @@ flowchart LR
 
 * Atomic design: atoms (Button, Input, Badge, Icon) are common to the whole UI and are never rebuilt inside a feature; molecules are everything above an atom, from small ones (FormField, FeedbackButtons, StatusBadge) to large ones (TenderCard, Header, FilterBar) that use smaller molecules; the page is the only organism and the only place that calls feature hooks. A level imports only from levels below it, never above, and features never import each other's internals.
 
-* Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema. Until the backend publishes its OpenAPI file, a feature writes them in its types.ts from the backend api-contracts.md (features/auth/types.ts does this now) and moves to the generated types once `npm run gen:api` works.
+* Types for API data come only from lib/api-types.ts, generated from the backend OpenAPI schema. A feature's types.ts gives them short names (`Schemas['Tender']`) and holds the few types that are only used in the web app. After a change of the backend API, run `npm run gen:api` with the backend running; `npm run typecheck` then shows what has to change here.
 
 * A route layout.tsx (for example (user)/layout.tsx) sits at the page level: it may call feature hooks (useSession for the Header) and passes props down like a page. Atoms and molecules still never call hooks for data.
 
