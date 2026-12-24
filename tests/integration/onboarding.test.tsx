@@ -37,12 +37,13 @@ beforeEach(() => {
           status: 409,
         });
       }
-      const channel = {
+      const channel: Channel = {
         id: 32,
         type,
         address,
         verified: false,
         enabled: false,
+        timing: 'instant',
         unsubscribed_at: null,
         unsubscribed_via: null,
       };
@@ -190,6 +191,7 @@ describe('Onboarding page', { timeout: 20_000 }, () => {
         address: '+919876543210',
         verified: false,
         enabled: false,
+        timing: 'instant',
         unsubscribed_at: null,
         unsubscribed_via: null,
       },

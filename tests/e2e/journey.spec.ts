@@ -93,6 +93,15 @@ test('describe the business, get an alert, save, answer and unsubscribe', async 
   await expect(page.getByRole('button', { name: 'Not relevant', pressed: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Value too low', pressed: true })).toBeVisible();
 
+  await page.goto('/settings');
+  const timing = page.getByRole('combobox', { name: 'When to send on Email' });
+  const saved = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.ok());
+  await timing.selectOption('daily');
+  await saved;
+  await page.reload();
+  await expect(timing).toHaveValue('daily');
+  await expectNoA11yViolations();
+
   await page.goto(linkIn('Unsubscribe from Nivida alerts'));
   await page.getByRole('button', { name: 'Stop alerts on this email' }).click();
   await expect(page.getByText(/You won't get Nivida alerts on this email/)).toBeVisible();

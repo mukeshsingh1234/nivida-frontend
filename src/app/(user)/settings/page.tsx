@@ -19,8 +19,9 @@ import {
   useAddChannel,
   useChannels,
   useRemoveChannel,
-  useSetChannelsEnabled,
+  useUpdateChannels,
   useVerifyChannel,
+  type ChannelChange,
   type ChannelOutput,
   type ChannelValues,
 } from '@/features/onboarding';
@@ -36,7 +37,7 @@ export default function SettingsPage() {
   const addChannel = useAddChannel();
   const verifyChannel = useVerifyChannel();
   const removeChannel = useRemoveChannel();
-  const setEnabled = useSetChannelsEnabled();
+  const updateChannels = useUpdateChannels();
   const resetFeedback = useResetFeedback();
 
   // UI state: which form or question is open, and the message about the last action.
@@ -90,10 +91,10 @@ export default function SettingsPage() {
       },
     );
   });
-  const onSwitch = (ids: number[], enabled: boolean, message?: string) => {
+  const onChange = (ids: number[], change: ChannelChange, message?: string) => {
     closeNotice();
-    setEnabled.mutate(
-      { ids, enabled },
+    updateChannels.mutate(
+      { ids, change },
       { onSuccess: () => (message ? done(message) : undefined), onError },
     );
   };
@@ -165,7 +166,8 @@ export default function SettingsPage() {
           <>
             <ChannelList
               channels={items}
-              onToggle={({ id }, enabled) => onSwitch([id], enabled)}
+              onToggle={({ id }, enabled) => onChange([id], { enabled })}
+              onTimingChange={({ id }, timing) => onChange([id], { timing })}
               onEnterCode={openCodeForm}
               removingId={removingId}
               onRemovingChange={setRemovingId}
@@ -178,9 +180,9 @@ export default function SettingsPage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    onSwitch(
+                    onChange(
                       on.map(({ id }) => id),
-                      false,
+                      { enabled: false },
                       'All alerts are off.',
                     )
                   }

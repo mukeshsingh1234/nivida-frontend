@@ -6,7 +6,8 @@ import type {
   BusinessProfile,
   BusinessProfileInput,
   Channel,
-  SetChannelEnabledInput,
+  ChannelState,
+  UpdateChannelInput,
   VerifyChannelResult,
 } from '../types';
 
@@ -28,8 +29,8 @@ export const onboardingService = {
       body: JSON.stringify({ code }),
     }),
 
-  setChannelEnabled: ({ id, enabled }: SetChannelEnabledInput) =>
-    api<Channel>(`/me/channels/${id}`, { method: 'PATCH', body: JSON.stringify({ enabled }) }),
+  updateChannel: ({ id, ...change }: UpdateChannelInput) =>
+    api<ChannelState>(`/me/channels/${id}`, { method: 'PATCH', body: JSON.stringify(change) }),
 
   removeChannel: (id: number) => api<void>(`/me/channels/${id}`, { method: 'DELETE' }),
 };

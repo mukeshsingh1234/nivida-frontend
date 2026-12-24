@@ -66,11 +66,18 @@ export function OnboardingPreview() {
       <Section title="ChannelList, Switch and ConfirmAction">
         <ChannelList
           channels={[
-            { ...EMAIL, enabled: true },
-            { ...EMAIL, id: 30, address: 'office@sharmabuilders.in', enabled: false },
-            { ...WHATSAPP, enabled: false },
+            { ...EMAIL, enabled: true, timing: 'daily' },
+            {
+              ...EMAIL,
+              id: 30,
+              address: 'office@sharmabuilders.in',
+              enabled: false,
+              timing: 'instant',
+            },
+            { ...WHATSAPP, enabled: false, timing: 'instant' },
           ]}
           onToggle={noop}
+          onTimingChange={noop}
           onEnterCode={noop}
           removingId={30}
           onRemovingChange={noop}

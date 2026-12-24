@@ -592,7 +592,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Turn alerts on a channel on or off */
+        /** Turn alerts on a channel on or off, or change their timing */
         patch: {
             parameters: {
                 query?: never;
@@ -2015,11 +2015,14 @@ export interface components {
             verified: boolean;
             enabled: boolean;
             address: string;
+            timing: components["schemas"]["AlertTiming"];
             unsubscribed_at: string | null;
             unsubscribed_via: ("link" | "list_header" | "whatsapp_stop" | "spam_complaint" | "settings") | null;
         };
         /** @enum {string} */
         ChannelType: "email" | "whatsapp";
+        /** @enum {string} */
+        AlertTiming: "instant" | "daily";
         AddChannelInput: {
             /** @constant */
             type: "email";
@@ -2044,13 +2047,15 @@ export interface components {
             enabled: boolean;
         };
         UpdateChannelInput: {
-            enabled: boolean;
+            enabled?: boolean;
+            timing?: components["schemas"]["AlertTiming"];
         };
         ChannelState: {
             id: number;
             type: components["schemas"]["ChannelType"];
             verified: boolean;
             enabled: boolean;
+            timing: components["schemas"]["AlertTiming"];
             unsubscribed_at: string | null;
             unsubscribed_via: ("link" | "list_header" | "whatsapp_stop" | "spam_complaint" | "settings") | null;
         };

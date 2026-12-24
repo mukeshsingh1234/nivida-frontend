@@ -135,7 +135,6 @@ All pages of the first release are built and work with the real backend in brows
 
 * Deployment with the backend (domain, HTTPS)
 * WhatsApp as an alert channel in Settings, once the backend sends WhatsApp alerts
-* Alerts for changed tenders and a daily digest setting
 * Lighthouse 90+ and a full accessibility review before go-live
 
 ## How we work
