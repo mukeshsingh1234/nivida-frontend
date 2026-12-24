@@ -444,9 +444,9 @@ Two small molecules shared by ChannelsStep and Settings: AddChannelForm (type an
 
 A large molecule: the alert channels in Settings.
 
-* **The consumer provides** the channels, onToggle, onEnterCode, onRemove and which channel's "Remove" question is open.
+* **The consumer provides** the channels, onToggle, onTimingChange, onEnterCode, onRemove and which channel's "Remove" question is open.
 
-* **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. Under it a ConfirmAction "Remove".
+* **Each row:** type, address, and a Switch when the channel is verified; otherwise the badge Not verified (warning) and a small outline "Enter code", because the API turns on verified channels only. A channel that is on also has a FormField "When to send on Email" with a Select: At once, or Once a day, at 8:00 am (help: "A tender that closes before the next email is sent at once."). Under it a ConfirmAction "Remove".
 
 ### ExampleMatch and HowItWorks
 

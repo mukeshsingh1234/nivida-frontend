@@ -25,6 +25,7 @@ beforeEach(() => {
       address: EMAIL,
       verified: true,
       enabled: true,
+      timing: 'instant',
       unsubscribed_at: null,
       unsubscribed_via: null,
     },
@@ -34,6 +35,7 @@ beforeEach(() => {
       address: PHONE,
       verified: true,
       enabled: true,
+      timing: 'instant',
       unsubscribed_at: null,
       unsubscribed_via: null,
     },
@@ -41,9 +43,10 @@ beforeEach(() => {
   server.use(
     http.get(apiUrl('/me/channels'), () => HttpResponse.json({ items: channels })),
     http.patch(apiUrl('/me/channels/:id'), async ({ request, params }) => {
-      const { enabled } = (await request.json()) as { enabled: boolean };
-      sent.push(`${String(params.id)} ${enabled ? 'on' : 'off'}`);
-      channels = channels.map((c) => (c.id === Number(params.id) ? { ...c, enabled } : c));
+      const change = (await request.json()) as Partial<Pick<Channel, 'enabled' | 'timing'>>;
+      const what = change.timing ?? (change.enabled ? 'on' : 'off');
+      sent.push(`${String(params.id)} ${what}`);
+      channels = channels.map((c) => (c.id === Number(params.id) ? { ...c, ...change } : c));
       return HttpResponse.json(channels.find((c) => c.id === Number(params.id)));
     }),
     http.delete(apiUrl('/me/channels/:id'), ({ params }) => {
@@ -66,6 +69,7 @@ beforeEach(() => {
           address,
           verified: false,
           enabled: false,
+          timing: 'instant',
           unsubscribed_at: null,
           unsubscribed_via: null,
         },
@@ -111,6 +115,35 @@ describe('Settings page', () => {
     await user.click(await emailSwitch());
     expect(await screen.findByRole('alert')).toHaveTextContent(errors.notFound.error.message);
     await waitFor(async () => expect(await emailSwitch()).toBeChecked());
+  });
+
+  it('changes when alerts come, only on a channel that is on', async () => {
+    const user = renderPage();
+    const timing = await screen.findByRole('combobox', { name: 'When to send on Email' });
+    expect(timing).toHaveValue('instant');
+    await user.selectOptions(timing, 'Once a day, at 8:00 am');
+    expect(timing).toHaveValue('daily');
+    expect(timing).toHaveAccessibleDescription(/closes before the next email/);
+    await waitFor(() => expect(sent).toEqual(['31 daily']));
+    await user.click(await emailSwitch());
+    expect(timing).not.toBeInTheDocument();
+    await user.click(await emailSwitch());
+    expect(await screen.findByRole('combobox', { name: 'When to send on Email' })).toHaveValue(
+      'daily',
+    );
+  });
+
+  it('puts the time back and shows the backend message when it fails', async () => {
+    server.use(
+      http.patch(apiUrl('/me/channels/:id'), () =>
+        HttpResponse.json(errors.notFound, { status: 404 }),
+      ),
+    );
+    const user = renderPage();
+    const timing = await screen.findByRole('combobox', { name: 'When to send on Email' });
+    await user.selectOptions(timing, 'daily');
+    expect(await screen.findByRole('alert')).toHaveTextContent(errors.notFound.error.message);
+    await waitFor(() => expect(timing).toHaveValue('instant'));
   });
 
   it('stops all alerts', async () => {

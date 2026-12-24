@@ -2,9 +2,18 @@ import { Clock } from 'lucide-react';
 
 import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
+import { Select } from '@/components/atoms/Select';
 import { Switch } from '@/components/atoms/Switch';
 import { CHANNEL_LABEL, type ChannelType } from '@/components/molecules/ChannelForms';
 import { ConfirmAction } from '@/components/molecules/ConfirmAction';
+import { FormField } from '@/components/molecules/FormField';
+
+export type AlertTiming = 'instant' | 'daily';
+
+const TIMING_OPTIONS: { value: AlertTiming; label: string }[] = [
+  { value: 'instant', label: 'At once' },
+  { value: 'daily', label: 'Once a day, at 8:00 am' },
+];
 
 /** One item of GET /me/channels (api-contracts.md). */
 export interface ChannelListItem {
@@ -13,11 +22,13 @@ export interface ChannelListItem {
   address: string;
   verified: boolean;
   enabled: boolean;
+  timing: AlertTiming;
 }
 
 export interface ChannelListProps {
   channels: ChannelListItem[];
   onToggle: (channel: ChannelListItem, enabled: boolean) => void;
+  onTimingChange: (channel: ChannelListItem, timing: AlertTiming) => void;
   /** Opens the code form for a channel that is not verified yet. */
   onEnterCode: (channel: ChannelListItem) => void;
   /** The channel whose "Remove" question is open. */
@@ -32,6 +43,7 @@ export interface ChannelListProps {
 export function ChannelList({
   channels,
   onToggle,
+  onTimingChange,
   onEnterCode,
   removingId,
   onRemovingChange,
@@ -69,6 +81,29 @@ export function ChannelList({
                 </span>
               )}
             </div>
+            {channel.enabled ? (
+              <div className="md:max-w-xs">
+                <FormField
+                  label={`When to send on ${label}`}
+                  help={
+                    channel.timing === 'daily'
+                      ? 'A tender that closes before the next email is sent at once.'
+                      : undefined
+                  }
+                >
+                  {(field) => (
+                    <Select
+                      {...field}
+                      options={TIMING_OPTIONS}
+                      value={channel.timing}
+                      onChange={({ target }) =>
+                        onTimingChange(channel, target.value as AlertTiming)
+                      }
+                    />
+                  )}
+                </FormField>
+              </div>
+            ) : null}
             <ConfirmAction
               label="Remove"
               subject={`${label}, ${channel.address}`}

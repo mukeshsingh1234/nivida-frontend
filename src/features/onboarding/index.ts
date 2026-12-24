@@ -1,5 +1,5 @@
 export { useAddChannel, useChannels, useVerifyChannel } from './hooks/useChannels';
-export { useRemoveChannel, useSetChannelsEnabled } from './hooks/useChannelSettings';
+export { useRemoveChannel, useUpdateChannels } from './hooks/useChannelSettings';
 export { useBusinessProfile } from './hooks/useBusinessProfile';
 export { useSaveBusinessProfile } from './hooks/useSaveBusinessProfile';
 export { onboardingKeys } from './keys';
@@ -18,4 +18,4 @@ export type {
   ChannelOutput,
   ChannelValues,
 } from './schemas';
-export type { BusinessProfile, Channel, ChannelType } from './types';
+export type { BusinessProfile, Channel, ChannelChange, ChannelType } from './types';

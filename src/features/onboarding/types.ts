@@ -8,9 +8,14 @@ export type BusinessProfileInput = Schemas['BusinessProfileInput'];
 export type BusinessProfile = Schemas['BusinessProfile'];
 export type ChannelType = Schemas['ChannelType'];
 export type Channel = Schemas['Channel'];
+/** The answer of a change: a channel without its address. */
+export type ChannelState = Schemas['ChannelState'];
 export type AddChannelInput = Schemas['AddChannelInput'];
 export type AddChannelResult = Schemas['ChannelAdded'];
 export type VerifyChannelResult = Schemas['ChannelVerified'];
 
-/** PATCH /me/channels/{id}: the id goes in the path. */
-export type SetChannelEnabledInput = Schemas['UpdateChannelInput'] & { id: number };
+export type AlertTiming = Schemas['AlertTiming'];
+
+/** PATCH /me/channels/{id}: on or off, and when alerts come. The id goes in the path. */
+export type ChannelChange = Schemas['UpdateChannelInput'];
+export type UpdateChannelInput = ChannelChange & { id: number };
